@@ -795,6 +795,24 @@
   /* logo no topo */
   .brandmark-logo{width:56px; height:56px; flex:none; filter:drop-shadow(0 0 10px rgba(42,102,255,.35))}
   @media (max-width:640px){ .brandmark-logo{width:48px; height:48px} }
+
+  /* nome e WhatsApp do cliente + avisos da reserva */
+  .contact-fields{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
+  @media (max-width:420px){ .contact-fields{grid-template-columns:1fr} }
+  .field{display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.7)}
+  .field input{
+    font:inherit; font-size:16px; font-weight:500; letter-spacing:0; text-transform:none; color:#fff;
+    background:rgba(14,15,19,.8); border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:12px 14px; min-height:48px;
+  }
+  .field input:focus{outline:none; border-color:rgba(var(--glow),.9); box-shadow:0 0 0 3px rgba(var(--glow),.25)}
+  .field input[aria-invalid="true"]{border-color:#ff6b6b}
+  .book-status{margin-top:12px; border-radius:12px; padding:12px 14px; font-size:14.5px; line-height:1.45; border:1px solid rgba(255,255,255,.14); background:rgba(14,15,19,.8); color:rgba(255,255,255,.85)}
+  .book-status.ok{border-color:rgba(31,170,85,.6); background:rgba(31,170,85,.12)}
+  .book-status.err{border-color:rgba(255,107,107,.6); background:rgba(255,107,107,.1)}
+  .book-status a{color:#fff; font-weight:700}
+  .cal-day.is-full{color:rgba(255,255,255,.4); border-color:rgba(255,255,255,.12); background:rgba(255,255,255,.03)}
+  .cal-day.is-full small{color:rgba(255,255,255,.45)}
+  .btn[aria-busy="true"]{opacity:.7; pointer-events:none}
 </style>
 </head>
 <body>
@@ -1104,6 +1122,10 @@
               <button type="button" class="chip" data-time="16:00" aria-pressed="false">16:00</button>
             </div>
             <p class="time-note" id="timeNote">Esse é o <strong>horário que você pretende trazer o carro</strong> no dia escolhido. O serviço precisa ficar pronto até o fechamento: <strong>sábado às 17h e domingo às 12h.</strong> A gente confirma a disponibilidade desse horário com você no WhatsApp.</p>
+            <div class="contact-fields">
+              <label class="field"><span>Seu nome</span><input id="custName" type="text" autocomplete="name" maxlength="60" placeholder="Ex.: João Silva" /></label>
+              <label class="field"><span>Seu WhatsApp</span><input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(92) 9 0000-0000" /></label>
+            </div>
             <div class="booking-price" aria-live="polite">
               <span id="priceLabel">Valor · Lavagem Simples · Passeio</span>
               <strong id="priceValue">R$ 70</strong>
@@ -1120,6 +1142,7 @@
 
             <!-- prévia da mensagem fica oculta: o texto só aparece no WhatsApp, ao tocar em "Agendar pelo WhatsApp" -->
             <div class="booking-preview" id="msgPreview" hidden></div>
+            <div class="book-status" id="bookStatus" role="status" aria-live="polite" hidden></div>
           </div>
         </div>
 
@@ -1263,13 +1286,29 @@
     return timesForDate(d).filter(function(t){
       var m = toMin(t);
       return endMin(m, dur) <= close && (!isToday || m > cur);
-    });
+    }).filter(function(t){ return isFree(toISO(d), t); });
   }
   function futureTimesToday(d){ return availableTimes(d).length > 0; }
+  /* ---------- horários já reservados (banco de dados) ----------
+     cada serviço ocupa blocos de 30 min (pulando o almoço); um horário só aparece
+     se nenhum dos blocos dele estiver ocupado */
+  var occupied = {};
+  function hhmm(m){ return String(Math.floor(m / 60)).padStart(2, "0") + String(m % 60).padStart(2, "0"); }
+  function blocksFor(dateISO, time, dur){
+    var out = [], m = toMin(time), left = dur;
+    while(left > 0){
+      if(m >= LUNCH_START && m < LUNCH_END){ m = LUNCH_END; continue; }
+      out.push(dateISO + "_" + hhmm(m)); m += 30; left -= 30;
+    }
+    return out;
+  }
+  function isFree(dateISO, time){
+    return blocksFor(dateISO, time, DURATIONS[currentService] || 60).every(function(b){ return !occupied[b]; });
+  }
   function nextWeekend(){
     var d = startOfDay(new Date());
     var nowD = startOfDay(new Date());
-    for(var i=0;i<8;i++){
+    for(var i=0;i<100;i++){
       var day = d.getDay();
       var isToday = toISO(d) === toISO(nowD);
       if((day === 0 || day === 6) && (!isToday || futureTimesToday(d))) return d;
@@ -1374,7 +1413,8 @@
         var isWeekend = (dow === 0 || dow === 6);
         var isPast = date < today;
         var isToday = toISO(date) === toISO(today);
-        var noTimeLeft = isToday && !futureTimesToday(date);
+        var open = isWeekend && !isPast;
+        var noTimeLeft = open && !futureTimesToday(date);
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "cal-day" + (isWeekend && !isPast && !noTimeLeft ? " is-weekend" : "");
@@ -1389,9 +1429,10 @@
             update();
           });
         } else {
-          btn.textContent = dayNum;
+          if(open && noTimeLeft && !isToday){ btn.innerHTML = dayNum + "<small>Lotado</small>"; btn.className = "cal-day is-full"; }
+          else btn.textContent = dayNum;
           btn.disabled = true;
-          btn.setAttribute("aria-label", formatLong(date) + (isPast ? " — dia já passou" : (noTimeLeft ? " — horários de hoje já passaram" : " — fechado, funcionamos só sábado e domingo")));
+          btn.setAttribute("aria-label", formatLong(date) + (isPast ? " — dia já passou" : (noTimeLeft ? (isToday ? " — horários de hoje já passaram" : " — lotado, sem horário livre") : " — fechado, funcionamos só sábado e domingo")));
         }
         calDays.appendChild(btn);
       })(dayNum);
@@ -1417,7 +1458,7 @@
       times = availableTimes(chosen);
     }
     renderCalendar();
-    if(times.indexOf(state.time) === -1){
+    if(times.length && times.indexOf(state.time) === -1){
       state.time = times.indexOf("09:00") !== -1 ? "09:00" : times[times.length - 1];
     }
     timeChipsEl.innerHTML = "";
@@ -1495,9 +1536,131 @@
   });
   renderCalendar();
   update();
+
+  window.ALAgenda = {
+    state: state,
+    blocks: function(){ return blocksFor(state.dateISO, state.time, DURATIONS[state.service] || 60); },
+    price: currentPrice,
+    endTime: function(){ var d = DURATIONS[state.service] || 0; return d ? addMinutes("00:00", endMin(toMin(state.time), d)) : null; },
+    label: function(){ return SERVICE_LABEL[state.service] || state.service; },
+    dateShort: function(){ return formatShort(fromISO(state.dateISO)); },
+    setOccupied: function(map){ occupied = map; update(); },
+    isFree: function(){ return isFree(state.dateISO, state.time) && availableTimes(fromISO(state.dateISO)).indexOf(state.time) !== -1; }
+  };
 })();
 </script>
 
+<script src="config.js"></script>
+<script>
+/* Reserva no banco (Firebase). Sem configuração, o botão só abre o WhatsApp, como antes. */
+(function(){
+  var A = window.ALAgenda, cfg = window.AL_FIREBASE;
+  var btn = document.getElementById("bookBtn");
+  var nameEl = document.getElementById("custName");
+  var phoneEl = document.getElementById("custPhone");
+  var statusEl = document.getElementById("bookStatus");
+  var WA = "5592985907646";
+  var db = null, ready = null;
+
+  function digits(s){ return (s || "").replace(/\D/g, ""); }
+  function normPhone(s){
+    var d = digits(s);
+    if(d.length > 11 && d.indexOf("55") === 0) d = d.slice(2);
+    return d;
+  }
+  function showStatus(kind, html){
+    statusEl.className = "book-status" + (kind ? " " + kind : "");
+    statusEl.innerHTML = html; statusEl.hidden = !html;
+  }
+  /* foto da escolha no momento do clique: depois de gravar, o próprio horário fica
+     ocupado e a tela muda a seleção, então a mensagem usa esta cópia */
+  function snapshot(){
+    var s = A.state;
+    return { nome: nameEl.value.trim(), label: A.label(), servico: s.service, veiculo: s.vehicle, valor: A.price(),
+             dia: s.dateISO, diaTexto: A.dateShort(), hora: s.time, fim: A.endTime(), blocos: A.blocks() };
+  }
+  function message(code, o){
+    o = o || snapshot();
+    return "Olá! Quero agendar um serviço na Estética Automotiva AL.\n\n" +
+      "Nome: " + o.nome + "\n" +
+      "Serviço: " + o.label + "\n" +
+      "Veículo: " + o.veiculo + "\n" +
+      "Valor: " + (o.valor ? "R$ " + o.valor : "a confirmar") + "\n" +
+      "Dia: " + o.diaTexto + "\n" +
+      "Horário que pretendo trazer o carro: " + o.hora + "\n" +
+      (o.fim ? "Previsão de término: ~" + o.fim + "\n" : "") +
+      (code ? "Código da reserva: " + code + "\n" : "") +
+      "\nPode me confirmar esse dia e horário, e quando posso buscar o carro?";
+  }
+  function waUrl(code, o){ return "https://wa.me/" + WA + "?text=" + encodeURIComponent(message(code, o)); }
+  function validate(){
+    var okName = nameEl.value.trim().length >= 2;
+    var p = normPhone(phoneEl.value), okPhone = p.length >= 10 && p.length <= 11;
+    nameEl.setAttribute("aria-invalid", okName ? "false" : "true");
+    phoneEl.setAttribute("aria-invalid", okPhone ? "false" : "true");
+    if(!okName){ nameEl.focus(); return "Digite seu nome."; }
+    if(!okPhone){ phoneEl.focus(); return "Digite seu WhatsApp com DDD, por exemplo (92) 9 8590-7646."; }
+    return "";
+  }
+
+  function loadScript(src){
+    return new Promise(function(res, rej){ var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  if(cfg && cfg.apiKey){
+    ready = loadScript("js/firebase-app-compat.js")
+      .then(function(){ return loadScript("js/firebase-firestore-compat.js"); })
+      .then(function(){
+        firebase.initializeApp(cfg);
+        db = firebase.firestore();
+        if(cfg.emulador) db.useEmulator("127.0.0.1", cfg.emulador);  /* só para testes */
+        var t = new Date(), today = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+        db.collection("horarios").where("dia", ">=", today).onSnapshot(function(snap){
+          var map = {}; snap.forEach(function(d){ map[d.id] = true; }); A.setOccupied(map);
+        }, function(err){ console.warn("horarios", err); });
+        return db;
+      })
+      .catch(function(err){ console.warn("firebase", err); db = null; });
+  }
+
+  btn.addEventListener("click", function(e){
+    e.preventDefault();
+    var problem = validate();
+    if(problem){ showStatus("err", problem); return; }
+    if(!ready){ /* sem banco configurado: só WhatsApp */
+      showStatus("", ""); window.open(waUrl(""), "_blank", "noopener"); return;
+    }
+    var o = snapshot();
+    var win = window.open("", "_blank");   /* abre já, para o navegador não bloquear */
+    btn.setAttribute("aria-busy", "true");
+    showStatus("", "Reservando seu horário…");
+    var timeout = new Promise(function(_, rej){ setTimeout(function(){ rej({ code: "timeout" }); }, 12000); });
+    Promise.race([ready, timeout]).then(function(){
+      if(!db) throw { code: "offline" };
+      if(!A.isFree()) throw { code: "permission-denied" };
+      var ref = db.collection("pedidos").doc(), id = ref.id, batch = db.batch();
+      batch.set(ref, {
+        nome: o.nome.slice(0, 60), whatsapp: normPhone(phoneEl.value),
+        servico: o.servico, veiculo: o.veiculo, valor: o.valor || null,
+        dia: o.dia, hora: o.hora, fim: o.fim || "", blocos: o.blocos,
+        status: "pendente", criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      o.blocos.forEach(function(b){ batch.set(db.collection("horarios").doc(b), { dia: o.dia, hora: b.split("_")[1], pedido: id }); });
+      return Promise.race([batch.commit(), timeout]).then(function(){ return id.slice(0, 6).toUpperCase(); });
+    }).then(function(code){
+      var url = waUrl(code, o);
+      if(win && !win.closed) win.location.href = url; else window.location.href = url;
+      showStatus("ok", "<strong>Horário reservado!</strong> Código <strong>" + code + "</strong>. Agora é só enviar a mensagem no WhatsApp para a gente confirmar. Não abriu? <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">Toque aqui</a>.");
+    }).catch(function(err){
+      if(win && !win.closed) win.close();
+      if(err && err.code === "permission-denied"){
+        showStatus("err", "<strong>Esse horário acabou de ser reservado por outra pessoa.</strong> Escolha outro horário ou dia no calendário.");
+      } else {
+        showStatus("err", "Não conseguimos reservar agora (sem internet?). Você pode <a href=\"" + waUrl("", o) + "\" target=\"_blank\" rel=\"noopener\">enviar o pedido pelo WhatsApp</a> mesmo assim, e a gente confirma o horário por lá.");
+      }
+    }).then(function(){ btn.removeAttribute("aria-busy"); });
+  });
+})();
+</script>
 <script>
 (function(){
   /* página única: marca no menu a parte que está na tela e esconde o botão
