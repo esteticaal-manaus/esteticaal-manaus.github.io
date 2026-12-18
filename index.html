@@ -643,6 +643,21 @@
   /* preços alinhados na mesma altura em todos os cards */
   .svc-prices{margin-top:auto}
   .svc-foot{margin-top:0}
+
+  /* valor do agendamento: degradê laranja → preto */
+  .booking-price{
+    background:linear-gradient(100deg, #e85d04 0%, #c24d05 30%, #5a2505 65%, #16110d 100%);
+    border:1px solid rgba(255,122,26,.45);
+    box-shadow:0 10px 28px rgba(232,93,4,.18);
+    padding:14px 18px;
+  }
+  .booking-price span{color:rgba(255,255,255,.9)}
+  .booking-price small{color:rgba(255,255,255,.82)}
+  .booking-price strong{color:#fff; font-size:36px}
+  @media (max-width:640px){
+    .booking-price{background:linear-gradient(160deg, #e85d04 0%, #b44806 45%, #2a1408 100%)}
+    .booking-price strong{font-size:32px}
+  }
 </style>
 </head>
 <body>
@@ -1175,6 +1190,7 @@
     var hh = Math.floor(m / 60), mm = m % 60;
     return "±" + hh + "h" + (mm ? String(mm).padStart(2, "0") : "");
   }
+  function vehicleInText(){ return state.vehicle === "SUV / Picape" ? "SUV / picape" : state.vehicle.toLowerCase(); }
   function vehicleShort(){
     if(state.vehicle === "Carro de passeio") return "Passeio";
     if(state.vehicle === "SUV / Picape") return "SUV";
@@ -1322,9 +1338,9 @@
       }
     }
     if(price){
-      preview.innerHTML = "<strong>Sua mensagem:</strong> “Olá! Quero agendar <strong>" + label + "</strong> para <strong>" + state.vehicle.toLowerCase() + "</strong> — <strong>" + priceText + "</strong> — no dia <strong>" + dateShort + "</strong>, e pretendo trazer o carro às <strong>" + state.time + "</strong>" + (endTime ? " (término previsto ~<strong>" + endTime + "</strong>)" : "") + ". Pode me confirmar esse dia e horário, e quando posso buscar o carro?”";
+      preview.innerHTML = "<strong>Sua mensagem:</strong> “Olá! Quero agendar <strong>" + label + "</strong> para <strong>" + vehicleInText() + "</strong> — <strong>" + priceText + "</strong> — no dia <strong>" + dateShort + "</strong>, e pretendo trazer o carro às <strong>" + state.time + "</strong>" + (endTime ? " (término previsto ~<strong>" + endTime + "</strong>)" : "") + ". Pode me confirmar esse dia e horário, e quando posso buscar o carro?”";
     } else {
-      preview.innerHTML = "<strong>Sua mensagem:</strong> “Olá! Quero agendar <strong>" + label + "</strong> para <strong>" + state.vehicle.toLowerCase() + "</strong> no dia <strong>" + dateShort + "</strong>, e pretendo trazer o carro às <strong>" + state.time + "</strong>" + (endTime ? " (término previsto ~<strong>" + endTime + "</strong>)" : "") + ". Pode me passar o valor, confirmar esse dia e horário e me dizer quando posso buscar o carro?”";
+      preview.innerHTML = "<strong>Sua mensagem:</strong> “Olá! Quero agendar <strong>" + label + "</strong> para <strong>" + vehicleInText() + "</strong> no dia <strong>" + dateShort + "</strong>, e pretendo trazer o carro às <strong>" + state.time + "</strong>" + (endTime ? " (término previsto ~<strong>" + endTime + "</strong>)" : "") + ". Pode me passar o valor, confirmar esse dia e horário e me dizer quando posso buscar o carro?”";
     }
   }
 
