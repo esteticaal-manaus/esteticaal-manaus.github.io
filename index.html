@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23e85d04'/%3E%3Ctext%20x='32'%20y='43'%20font-family='Arial,sans-serif'%20font-size='28'%20font-weight='bold'%20fill='white'%20text-anchor='middle'%3EAL%3C/text%3E%3C/svg%3E" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0e12" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%231d6fe8'/%3E%3Ctext%20x='32'%20y='43'%20font-family='Arial,sans-serif'%20font-size='28'%20font-weight='bold'%20fill='white'%20text-anchor='middle'%3EAL%3C/text%3E%3C/svg%3E" />
 <title>Estética Automotiva AL — Rua Bombaim, 203, Nova Cidade, Manaus</title>
 <meta name="description" content="Estética Automotiva AL na Rua Bombaim, 203, Nova Cidade, Manaus - AM. Funcionamento somente aos sábados e domingos: sábado das 08h às 17h e domingo das 08h às 12h. Lavagem simples a partir de R$ 70, lavagem com cera, descontaminação de pintura + enceramento e Combo 1 com cera + higienização. Preços para passeio e SUV. Escolha o dia no calendário e o horário de trazer o carro e agende pelo WhatsApp." />
 <meta property="og:type" content="website" />
@@ -33,9 +34,9 @@
     --ink-2:#3d4752;
     --ink-3:#6b7785;
     --line:#d6dce2;
-    --accent:#e85d04;
+    --accent:#1d6fe8;
     --accent-ink:#ffffff;
-    --accent-soft:#fff1e6;
+    --accent-soft:#e6f0ff;
     --dark:#0b0e12;
     --dark-2:#12161d;
     --wa:#1faa55;
@@ -43,7 +44,7 @@
     --radius:20px;
     --bottom-padding:0px;
   }
-  @media (prefers-color-scheme: dark){
+  @media all{ /* tema escuro fixo: azul e preto */
     :root{
       --bg:#0b0e12;
       --bg-2:#0e1218;
@@ -53,8 +54,8 @@
       --ink-2:#c3ccd5;
       --ink-3:#8b98a6;
       --line:#26303d;
-      --accent:#ff7a1a;
-      --accent-soft:#2a1a0e;
+      --accent:#3b8bff;
+      --accent-soft:#0e1a30;
     }
   }
   *{box-sizing:border-box; min-width:0}
@@ -117,7 +118,7 @@
   .hero-main{padding:64px 0 30px; max-width:760px}
   .hero-eyebrow{
     display:inline-flex; align-items:center; gap:10px;
-    font-size:13px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:#ffb37a;
+    font-size:13px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:#8cc4ff;
     margin:0 0 14px;
   }
   .hero-eyebrow::before{content:""; width:34px; height:2px; background:var(--accent); display:inline-block}
@@ -221,7 +222,7 @@
     display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:10px 16px;
     border-radius:11px; background:var(--ink); color:var(--bg); font-weight:700; font-size:14.5px; text-decoration:none;
   }
-  @media (prefers-color-scheme: dark){ .svc-cta{background:#f2f5f7; color:#101418} }
+  @media all{ /* tema escuro fixo: azul e preto */ .svc-cta{background:#f2f5f7; color:#101418} }
   .svc-cta:hover{opacity:.88}
   .svc.featured{grid-column:1 / -1}
   @media (min-width:761px){
@@ -247,7 +248,7 @@
   @media (max-width:900px){ .steps{grid-template-columns:1fr 1fr} }
   @media (max-width:520px){ .steps{grid-template-columns:1fr} }
   .step{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:16px}
-  .step b{font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:22px; color:#ffb37a; display:block; margin-bottom:4px}
+  .step b{font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:22px; color:#8cc4ff; display:block; margin-bottom:4px}
   .step p{margin:0; font-size:14.5px; color:rgba(255,255,255,.82)}
   .picker-label{font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.65); margin:0 0 10px}
   .chips{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:22px}
@@ -287,7 +288,7 @@
   .cal-nav:not(:disabled):hover{border-color:rgba(255,255,255,.6)}
   .cal-week,.cal-days{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
   .cal-week span{text-align:center; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,255,255,.55); padding:4px 0}
-  .cal-week span.weekend{color:#ffb37a}
+  .cal-week span.weekend{color:#8cc4ff}
   .cal-day{
     appearance:none; border:1px solid transparent; background:transparent; color:rgba(255,255,255,.38);
     border-radius:10px; min-height:42px; padding:6px 2px; font:inherit; font-size:14.5px; font-weight:600;
@@ -298,8 +299,8 @@
   .cal-day.is-weekend{
     background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.28); color:#fff; cursor:pointer;
   }
-  .cal-day.is-weekend:hover{border-color:#ffb37a}
-  .cal-day.is-weekend small{color:#ffb37a}
+  .cal-day.is-weekend:hover{border-color:#8cc4ff}
+  .cal-day.is-weekend small{color:#8cc4ff}
   .cal-day[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
   .cal-day[aria-pressed="true"] small{color:rgba(255,255,255,.9)}
   .cal-day:disabled{cursor:not-allowed; opacity:.55}
@@ -605,10 +606,10 @@
 
   /* ---------- AJUSTE v3: agendamento mais leve ---------- */
   .weekend-banner{
-    background:rgba(255,122,26,.09); border:1px solid rgba(255,122,26,.32); color:rgba(255,255,255,.82);
+    background:rgba(56,139,255,.09); border:1px solid rgba(56,139,255,.32); color:rgba(255,255,255,.82);
     padding:10px 14px; margin:0 0 26px; font-size:14px; gap:10px; border-radius:12px; align-items:center;
   }
-  .weekend-banner svg{color:#ffb37a; margin-top:0; width:18px; height:18px}
+  .weekend-banner svg{color:#8cc4ff; margin-top:0; width:18px; height:18px}
   .weekend-banner strong{color:#fff; font-weight:600}
   .booking > p{margin-bottom:18px}
   .booking-price{
@@ -616,7 +617,7 @@
     padding:12px 16px; border-radius:12px; margin:4px 0 16px; row-gap:2px;
   }
   .booking-price span{color:rgba(255,255,255,.6); font-size:12px; font-weight:700; opacity:1}
-  .booking-price strong{color:#ffb37a; font-size:32px}
+  .booking-price strong{color:#8cc4ff; font-size:32px}
   .booking-price small{color:rgba(255,255,255,.6); font-size:13px; opacity:1}
   .booking-row .btn{min-height:48px; font-size:15px; padding:11px 18px}
   .booking-preview{border:1px solid rgba(255,255,255,.10); background:transparent; font-size:13.5px; color:rgba(255,255,255,.66); padding:12px 14px}
@@ -644,33 +645,33 @@
   .svc-prices{margin-top:auto}
   .svc-foot{margin-top:0}
 
-  /* valor do agendamento: degradê laranja → preto */
+  /* valor do agendamento: degradê azul → preto */
   .booking-price{
-    background:linear-gradient(100deg, #e85d04 0%, #c24d05 30%, #5a2505 65%, #16110d 100%);
-    border:1px solid rgba(255,122,26,.45);
-    box-shadow:0 10px 28px rgba(232,93,4,.18);
+    background:linear-gradient(100deg, #1d6fe8 0%, #1756c4 30%, #0d2a5e 65%, #0a0e16 100%);
+    border:1px solid rgba(56,139,255,.45);
+    box-shadow:0 10px 28px rgba(29,111,232,.18);
     padding:14px 18px;
   }
   .booking-price span{color:rgba(255,255,255,.9)}
   .booking-price small{color:rgba(255,255,255,.82)}
   .booking-price strong{color:#fff; font-size:36px}
   @media (max-width:640px){
-    .booking-price{background:linear-gradient(160deg, #e85d04 0%, #b44806 45%, #2a1408 100%)}
+    .booking-price{background:linear-gradient(160deg, #1d6fe8 0%, #1650b8 45%, #0a1630 100%)}
     .booking-price strong{font-size:32px}
   }
 
   /* valor, botões e mensagem ficam na coluna da direita, ao lado do calendário */
   .schedule-grid .booking-price{flex-direction:column; align-items:flex-start; gap:2px; margin-top:0;
-    background:linear-gradient(150deg, #e85d04 0%, #b84a06 40%, #3a1a07 75%, #16110d 100%)}
+    background:linear-gradient(150deg, #1d6fe8 0%, #1a5bd0 40%, #0b1f45 75%, #0a0e16 100%)}
   .schedule-grid .booking-price strong{order:2; margin-top:4px}
   .schedule-grid .booking-price small{order:3}
   .schedule-grid .booking-row{flex-direction:column; align-items:stretch; gap:10px}
   .schedule-grid .booking-row .btn{flex:none; width:100%; min-width:0}
   .schedule-grid .booking-preview{margin-top:14px}
 
-  /* ---------- AGENDAR v4: visual escuro com carro ao fundo e brilho laranja ---------- */
+  /* ---------- AGENDAR v4: visual escuro com carro ao fundo e brilho azul ---------- */
   .booking{
-    --glow:255,122,26;
+    --glow:56,139,255;
     background:
       linear-gradient(90deg, rgba(9,10,13,.97) 0%, rgba(9,10,13,.88) 38%, rgba(9,10,13,.45) 68%, rgba(9,10,13,.2) 100%),
       linear-gradient(180deg, rgba(9,10,13,0) 55%, rgba(9,10,13,.9) 100%),
@@ -704,10 +705,10 @@
     box-shadow:inset 0 0 24px rgba(var(--glow),.05);
   }
   .weekend-banner strong{font-weight:700}
-  .weekend-banner em{font-style:normal; color:#ff8a2a}
+  .weekend-banner em{font-style:normal; color:#4d9bff}
   .wb-icon{flex:none; width:32px; height:32px; border-radius:9px; display:grid; place-items:center;
     border:1px solid rgba(var(--glow),.45); background:rgba(var(--glow),.08)}
-  .wb-icon svg{width:17px; height:17px; color:#ff8a2a; margin:0}
+  .wb-icon svg{width:17px; height:17px; color:#4d9bff; margin:0}
 
   .picker-label{display:flex; align-items:center; gap:12px; font-size:13px; letter-spacing:.16em; color:rgba(255,255,255,.9); margin:0 0 14px}
   .step-num{
@@ -725,13 +726,13 @@
   }
   .booking .chip:hover{border-color:rgba(var(--glow),.7)}
   .booking .chip[aria-pressed="true"]{
-    background:linear-gradient(180deg, #ff8a2a 0%, #e85d04 100%); border-color:#ff9a45; color:#fff;
+    background:linear-gradient(180deg, #4d9bff 0%, #1d6fe8 100%); border-color:#6aafff; color:#fff;
     box-shadow:0 0 22px rgba(var(--glow),.55), inset 0 1px 0 rgba(255,255,255,.25);
   }
   .chip-ico{flex:none}
   #timeChips .chip{padding:12px 18px; min-width:76px}
 
-  .booking-note{border-left:3px solid #e85d04; padding-left:12px; margin:-4px 0 26px !important}
+  .booking-note{border-left:3px solid #1d6fe8; padding-left:12px; margin:-4px 0 26px !important}
 
   .calendar{
     background:rgba(14,15,19,.78); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:18px;
@@ -740,31 +741,31 @@
   .cal-nav{border-radius:12px; background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.28)}
   .cal-head strong{font-size:17px}
   .cal-week span{color:rgba(255,255,255,.6)}
-  .cal-week span.weekend{color:#ff8a2a}
+  .cal-week span.weekend{color:#4d9bff}
   .cal-day{color:rgba(255,255,255,.32)}
   .cal-day.is-weekend{background:rgba(255,255,255,.03); border-color:rgba(var(--glow),.75); color:#fff}
-  .cal-day.is-weekend small{color:#ff8a2a}
+  .cal-day.is-weekend small{color:#4d9bff}
   .cal-day.is-weekend:hover{box-shadow:0 0 14px rgba(var(--glow),.35)}
   .cal-day[aria-pressed="true"]{
-    background:linear-gradient(180deg, #ff8a2a 0%, #e85d04 100%); border-color:#ff9a45; color:#fff;
+    background:linear-gradient(180deg, #4d9bff 0%, #1d6fe8 100%); border-color:#6aafff; color:#fff;
     box-shadow:0 0 22px rgba(var(--glow),.6);
   }
   .cal-day[aria-pressed="true"] small{color:#fff}
   .cal-legend .cal-dot{border-radius:3px}
-  .cal-legend span:first-child .cal-dot{border-radius:50%; background:#ff8a2a !important; box-shadow:0 0 8px rgba(var(--glow),.8)}
+  .cal-legend span:first-child .cal-dot{border-radius:50%; background:#4d9bff !important; box-shadow:0 0 8px rgba(var(--glow),.8)}
 
   .selected-date{
     display:flex; align-items:center; gap:12px; background:rgba(14,15,19,.75); border:1px solid rgba(255,255,255,.14);
     border-radius:14px; padding:10px 14px; font-size:15px;
   }
   .sd-icon{flex:none; width:32px; height:32px; border-radius:9px; display:grid; place-items:center;
-    color:#ff8a2a; border:1px solid rgba(var(--glow),.45); background:rgba(var(--glow),.08)}
+    color:#4d9bff; border:1px solid rgba(var(--glow),.45); background:rgba(var(--glow),.08)}
 
   .time-note{font-size:15px; color:rgba(255,255,255,.75); margin:4px 0 24px}
 
   .schedule-grid .booking-price{
-    background:linear-gradient(135deg, rgba(232,93,4,.95) 0%, rgba(176,70,6,.9) 45%, rgba(70,28,6,.92) 100%);
-    border:1px solid rgba(255,150,70,.7); border-radius:16px; padding:18px 22px;
+    background:linear-gradient(135deg, rgba(29,111,232,.95) 0%, rgba(20,80,190,.9) 45%, rgba(8,26,66,.92) 100%);
+    border:1px solid rgba(110,175,255,.7); border-radius:16px; padding:18px 22px;
     box-shadow:0 0 34px rgba(var(--glow),.35), inset 0 1px 0 rgba(255,255,255,.18);
   }
   .schedule-grid .booking-price strong{font-size:44px; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.25)}
@@ -774,7 +775,7 @@
     box-shadow:0 0 26px rgba(31,170,85,.35), inset 0 1px 0 rgba(255,255,255,.2);
   }
   .btn-call{background:rgba(14,15,19,.8) !important; border-color:rgba(255,255,255,.3) !important; min-height:54px; font-size:16px; border-radius:14px}
-  .call-ico{width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#ff8a2a;
+  .call-ico{width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#4d9bff;
     border:1px solid rgba(var(--glow),.45); background:rgba(var(--glow),.1)}
 
   @media (max-width:760px){
