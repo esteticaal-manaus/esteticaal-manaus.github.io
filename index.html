@@ -617,6 +617,16 @@
   @media (max-width:520px){ .gallery{grid-template-columns:1fr} }
   .gal-item{margin:0; border-radius:16px; overflow:hidden; position:relative; background:var(--dark-2)}
   .gal-item img{width:100%; aspect-ratio:16/10; object-fit:cover; display:block}
+  /* barra do topo em telas médias (ex.: janela dividida ao meio): compacta as abas
+     e deixa o WhatsApp só com o ícone, para o "Agendar" não cobrir o botão */
+  @media (min-width:901px) and (max-width:1100px){
+    .topbar-inner{gap:14px}
+    .tab{padding:10px 10px; font-size:14px}
+    .tab[aria-current="page"]::after{left:10px; right:10px}
+    .tab-book{margin-left:4px}
+    .topbar-wa{padding:9px 11px}
+    .topbar-wa span{display:none}
+  }
   .gal-item figcaption{position:absolute; left:0; right:0; bottom:0; padding:28px 14px 10px; font-size:13.5px; font-weight:700; color:#fff; background:linear-gradient(180deg, transparent, rgba(0,0,0,.78))}
 </style>
 </head>
@@ -640,7 +650,7 @@
       <a class="tab" href="#contato" data-tab="contato">Contato</a>
       <a class="tab tab-book" href="#agendar" data-tab="agendar">Agendar</a>
     </nav>
-    <a class="topbar-wa" href="https://wa.me/5592985907646?text=Ol%C3%A1!%20Quero%20agendar%20um%20servi%C3%A7o%20na%20Est%C3%A9tica%20Automotiva%20AL." target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.7 2.25-1.38.49-.68.49-1.26.34-1.38-.14-.12-.29-.2-.6-.35ZM12.04 2C6.56 2 2.1 6.45 2.1 11.93c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.48 0 9.93-4.46 9.93-9.93 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.03h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Z"/></svg><span>WhatsApp</span></a>
+    <a class="topbar-wa" aria-label="WhatsApp" href="https://wa.me/5592985907646?text=Ol%C3%A1!%20Quero%20agendar%20um%20servi%C3%A7o%20na%20Est%C3%A9tica%20Automotiva%20AL." target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.7 2.25-1.38.49-.68.49-1.26.34-1.38-.14-.12-.29-.2-.6-.35ZM12.04 2C6.56 2 2.1 6.45 2.1 11.93c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.48 0 9.93-4.46 9.93-9.93 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.03h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Z"/></svg><span>WhatsApp</span></a>
   </div>
 </div>
 
