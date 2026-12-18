@@ -277,7 +277,7 @@
     background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:16px;
   }
   .cal-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px}
-  .cal-head strong{font-size:16px; text-transform:capitalize; letter-spacing:.01em}
+  .cal-head strong{font-size:16px; letter-spacing:.01em}
   .cal-nav{
     appearance:none; width:40px; height:40px; min-height:40px; border-radius:11px; cursor:pointer;
     border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.06); color:#fff; font-size:20px; line-height:1;
@@ -310,7 +310,7 @@
     margin:12px 0 22px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
     border-radius:12px; padding:12px 14px; font-size:14.5px; color:rgba(255,255,255,.85);
   }
-  .selected-date strong{color:#fff; text-transform:capitalize}
+  .selected-date strong{color:#fff}
   .time-note{font-size:14px; color:rgba(255,255,255,.72); margin:-8px 0 22px; line-height:1.5}
   .time-note strong{color:#fff}
 
@@ -667,6 +667,127 @@
   .schedule-grid .booking-row{flex-direction:column; align-items:stretch; gap:10px}
   .schedule-grid .booking-row .btn{flex:none; width:100%; min-width:0}
   .schedule-grid .booking-preview{margin-top:14px}
+
+  /* ---------- AGENDAR v4: visual escuro com carro ao fundo e brilho laranja ---------- */
+  .booking{
+    --glow:255,122,26;
+    background:
+      linear-gradient(90deg, rgba(9,10,13,.97) 0%, rgba(9,10,13,.88) 38%, rgba(9,10,13,.45) 68%, rgba(9,10,13,.2) 100%),
+      linear-gradient(180deg, rgba(9,10,13,0) 55%, rgba(9,10,13,.9) 100%),
+      url("img/agendar-fundo.jpg") right top / auto 78% no-repeat,
+      radial-gradient(120% 80% at 100% 0%, rgba(var(--glow),.16), transparent 60%),
+      #0a0b0e;
+    border:1px solid rgba(var(--glow),.28);
+    box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 30px 80px rgba(0,0,0,.35), 0 0 60px rgba(var(--glow),.08);
+    isolation:isolate;
+  }
+  .booking::before{
+    content:""; position:absolute; left:8%; right:8%; top:-1px; height:2px; border-radius:2px;
+    background:linear-gradient(90deg, transparent, rgba(var(--glow),.95), transparent);
+    box-shadow:0 0 18px rgba(var(--glow),.8); pointer-events:none;
+  }
+  .booking::after{
+    content:""; position:absolute; left:20%; right:20%; bottom:-1px; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(var(--glow),.7), transparent); pointer-events:none;
+  }
+  .booking-tag{
+    position:absolute; right:40px; top:118px; display:flex; align-items:center; gap:14px;
+    font-size:12px; font-weight:600; letter-spacing:.32em; text-transform:uppercase; color:rgba(255,255,255,.55);
+  }
+  .booking-tag::before{content:""; width:110px; height:1px; background:linear-gradient(90deg, transparent, rgba(var(--glow),.9))}
+  @media (max-width:900px){ .booking-tag{display:none} }
+  .booking > p:not(.picker-label):not(.booking-note){color:rgba(255,255,255,.72); font-size:17px}
+
+  .weekend-banner{
+    background:linear-gradient(90deg, rgba(var(--glow),.10), rgba(var(--glow),.04));
+    border:1px solid rgba(var(--glow),.38); border-radius:14px; padding:10px 14px; color:rgba(255,255,255,.82);
+    box-shadow:inset 0 0 24px rgba(var(--glow),.05);
+  }
+  .weekend-banner strong{font-weight:700}
+  .weekend-banner em{font-style:normal; color:#ff8a2a}
+  .wb-icon{flex:none; width:32px; height:32px; border-radius:9px; display:grid; place-items:center;
+    border:1px solid rgba(var(--glow),.45); background:rgba(var(--glow),.08)}
+  .wb-icon svg{width:17px; height:17px; color:#ff8a2a; margin:0}
+
+  .picker-label{display:flex; align-items:center; gap:12px; font-size:13px; letter-spacing:.16em; color:rgba(255,255,255,.9); margin:0 0 14px}
+  .step-num{
+    flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+    font-family:"Archivo",sans-serif; font-size:14px; font-weight:800; letter-spacing:0; color:#fff;
+    background:radial-gradient(circle at 50% 35%, rgba(var(--glow),.55), rgba(var(--glow),.18));
+    border:1px solid rgba(var(--glow),.8); box-shadow:0 0 14px rgba(var(--glow),.45);
+  }
+
+  .booking .chip{
+    background:rgba(10,11,14,.55); border:1px solid rgba(255,255,255,.28); color:#fff;
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    padding:12px 20px; min-height:48px; font-size:15px; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .booking .chip:hover{border-color:rgba(var(--glow),.7)}
+  .booking .chip[aria-pressed="true"]{
+    background:linear-gradient(180deg, #ff8a2a 0%, #e85d04 100%); border-color:#ff9a45; color:#fff;
+    box-shadow:0 0 22px rgba(var(--glow),.55), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .chip-ico{flex:none}
+  #timeChips .chip{padding:12px 18px; min-width:76px}
+
+  .booking-note{border-left:3px solid #e85d04; padding-left:12px; margin:-4px 0 26px !important}
+
+  .calendar{
+    background:rgba(14,15,19,.78); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:18px;
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .cal-nav{border-radius:12px; background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.28)}
+  .cal-head strong{font-size:17px}
+  .cal-week span{color:rgba(255,255,255,.6)}
+  .cal-week span.weekend{color:#ff8a2a}
+  .cal-day{color:rgba(255,255,255,.32)}
+  .cal-day.is-weekend{background:rgba(255,255,255,.03); border-color:rgba(var(--glow),.75); color:#fff}
+  .cal-day.is-weekend small{color:#ff8a2a}
+  .cal-day.is-weekend:hover{box-shadow:0 0 14px rgba(var(--glow),.35)}
+  .cal-day[aria-pressed="true"]{
+    background:linear-gradient(180deg, #ff8a2a 0%, #e85d04 100%); border-color:#ff9a45; color:#fff;
+    box-shadow:0 0 22px rgba(var(--glow),.6);
+  }
+  .cal-day[aria-pressed="true"] small{color:#fff}
+  .cal-legend .cal-dot{border-radius:3px}
+  .cal-legend span:first-child .cal-dot{border-radius:50%; background:#ff8a2a !important; box-shadow:0 0 8px rgba(var(--glow),.8)}
+
+  .selected-date{
+    display:flex; align-items:center; gap:12px; background:rgba(14,15,19,.75); border:1px solid rgba(255,255,255,.14);
+    border-radius:14px; padding:10px 14px; font-size:15px;
+  }
+  .sd-icon{flex:none; width:32px; height:32px; border-radius:9px; display:grid; place-items:center;
+    color:#ff8a2a; border:1px solid rgba(var(--glow),.45); background:rgba(var(--glow),.08)}
+
+  .time-note{font-size:15px; color:rgba(255,255,255,.75); margin:4px 0 24px}
+
+  .schedule-grid .booking-price{
+    background:linear-gradient(135deg, rgba(232,93,4,.95) 0%, rgba(176,70,6,.9) 45%, rgba(70,28,6,.92) 100%);
+    border:1px solid rgba(255,150,70,.7); border-radius:16px; padding:18px 22px;
+    box-shadow:0 0 34px rgba(var(--glow),.35), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .schedule-grid .booking-price strong{font-size:44px; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.25)}
+  .schedule-grid .booking-price span{color:rgba(255,255,255,.88); letter-spacing:.14em}
+  .booking .btn-wa{
+    background:linear-gradient(180deg, #27c25f 0%, #1aa052 100%); min-height:56px; font-size:17px; border-radius:14px;
+    box-shadow:0 0 26px rgba(31,170,85,.35), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .btn-call{background:rgba(14,15,19,.8) !important; border-color:rgba(255,255,255,.3) !important; min-height:54px; font-size:16px; border-radius:14px}
+  .call-ico{width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#ff8a2a;
+    border:1px solid rgba(var(--glow),.45); background:rgba(var(--glow),.1)}
+
+  @media (max-width:760px){
+    .booking{
+      background:
+        linear-gradient(180deg, rgba(9,10,13,.55) 0%, rgba(9,10,13,.92) 28%, rgba(9,10,13,.97) 100%),
+        url("img/agendar-fundo.jpg") 70% top / auto 340px no-repeat,
+        #0a0b0e;
+    }
+    .booking > p:not(.picker-label):not(.booking-note){font-size:15.5px}
+    .schedule-grid .booking-price strong{font-size:38px}
+    #timeChips .chip{min-width:0}
+  }
 </style>
 </head>
 <body>
@@ -915,15 +1036,16 @@
   <section>
     <div class="wrap">
       <div class="booking" id="agendarBox">
+        <span class="booking-tag" aria-hidden="true">Estética automotiva</span>
         <h2>Agende em <em>4 passos</em></h2>
         <p>Escolha o serviço, o tipo do carro, o dia e o horário — e finalize no WhatsApp com a mensagem já pronta.</p>
 
         <div class="weekend-banner" role="note">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-          <span><strong>Funcionamos somente aos sábados (08h às 17h) e domingos (08h às 12h).</strong> O calendário só libera esses dias.</span>
+          <span class="wb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
+          <span><strong>Funcionamos somente aos sábados (<em>08h às 17h</em>) e domingos (<em>08h às 12h</em>).</strong> O calendário só libera esses dias.</span>
         </div>
 
-        <p class="picker-label" id="pickerLabel">1 · Qual serviço você quer?</p>
+        <p class="picker-label" id="pickerLabel"><span class="step-num" aria-hidden="true">1</span>Qual serviço você quer?</p>
         <div class="chips" role="group" aria-labelledby="pickerLabel" id="serviceChips">
           <button type="button" class="chip" data-service="Lavagem Simples" aria-pressed="true">Lavagem Simples</button>
           <button type="button" class="chip" data-service="Lavagem com Cera" aria-pressed="false">Lavagem com Cera</button>
@@ -931,18 +1053,18 @@
           <button type="button" class="chip" data-service="Lavagem com Cera + Higienização" aria-pressed="false">Combo 1 · Cera + Higienização</button>
         </div>
 
-        <p class="picker-label" id="vehicleLabel">2 · Qual o tipo do seu carro?</p>
+        <p class="picker-label" id="vehicleLabel"><span class="step-num" aria-hidden="true">2</span>Qual o tipo do seu carro?</p>
         <div class="chips" role="group" aria-labelledby="vehicleLabel" id="vehicleChips">
-          <button type="button" class="chip" data-vehicle="Carro de passeio" aria-pressed="true">Carro de passeio</button>
-          <button type="button" class="chip" data-vehicle="SUV / Picape" aria-pressed="false">SUV / Picape</button>
-          <button type="button" class="chip" data-vehicle="Outro tipo de carro" aria-pressed="false">Outro / não sei</button>
+          <button type="button" class="chip" data-vehicle="Carro de passeio" aria-pressed="true"><svg class="chip-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14"/><path d="M3 16v-3l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v3"/><path d="M3 13h18"/><circle cx="7" cy="16.5" r="1.5"/><circle cx="17" cy="16.5" r="1.5"/></svg>Carro de passeio</button>
+          <button type="button" class="chip" data-vehicle="SUV / Picape" aria-pressed="false"><svg class="chip-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16V10l2.5-4h9l4 4H21a1 1 0 0 1 1 1v5"/><path d="M2 10h20"/><path d="M9 6v4"/><circle cx="6.5" cy="16.5" r="1.8"/><circle cx="17.5" cy="16.5" r="1.8"/><path d="M8.3 16.5h7.4"/></svg>SUV / Picape</button>
+          <button type="button" class="chip" data-vehicle="Outro tipo de carro" aria-pressed="false"><svg class="chip-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.5"/><path d="M12 17h.01"/></svg>Outro / não sei</button>
         </div>
 
-        <p style="margin:-6px 0 22px; font-size:14.5px; color:rgba(255,255,255,.78)"><strong style="color:#fff">Atendimento somente para carros</strong> — passeio, SUV e picape. Não realizamos serviços em motos.</p>
+        <p class="booking-note" style="margin:-6px 0 22px; font-size:14.5px; color:rgba(255,255,255,.78)"><strong style="color:#fff">Atendimento somente para carros</strong> — passeio, SUV e picape. Não realizamos serviços em motos.</p>
 
         <div class="schedule-grid">
           <div>
-            <p class="picker-label" id="dateLabel">3 · Escolha o dia — sábado ou domingo</p>
+            <p class="picker-label" id="dateLabel"><span class="step-num" aria-hidden="true">3</span>Escolha o dia — sábado ou domingo</p>
             <div class="calendar" aria-labelledby="dateLabel">
               <div class="cal-head">
                 <button type="button" class="cal-nav" id="calPrev" aria-label="Mês anterior">‹</button>
@@ -959,11 +1081,11 @@
                 <span><i class="cal-dot" style="background:transparent; border:1px solid rgba(255,255,255,.14)"></i> Seg a Sex — fechado</span>
               </div>
             </div>
-            <div class="selected-date" aria-live="polite">Dia escolhido: <strong id="selectedDateText">—</strong></div>
+            <div class="selected-date" aria-live="polite"><span class="sd-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span><span>Dia escolhido: <strong id="selectedDateText">—</strong></span></div>
           </div>
 
           <div>
-            <p class="picker-label" id="timeLabel">4 · Que horas você pretende trazer o carro?</p>
+            <p class="picker-label" id="timeLabel"><span class="step-num" aria-hidden="true">4</span>Que horas você pretende trazer o carro?</p>
             <div class="chips" role="group" aria-labelledby="timeLabel" id="timeChips">
               <button type="button" class="chip" data-time="08:00" aria-pressed="false">08:00</button>
               <button type="button" class="chip" data-time="09:00" aria-pressed="true">09:00</button>
@@ -986,7 +1108,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.7 2.25-1.38.49-.68.49-1.26.34-1.38-.14-.12-.29-.2-.6-.35ZM12.04 2C6.56 2 2.1 6.45 2.1 11.93c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.48 0 9.93-4.46 9.93-9.93 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.03h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Z"/></svg>
                 Agendar pelo WhatsApp
               </a>
-              <a class="btn btn-ghost" href="tel:+5592985907646">Ligar: (92) 98590-7646</a>
+              <a class="btn btn-ghost btn-call" href="tel:+5592985907646"><span class="call-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Ligar: (92) 98590-7646</a>
             </div>
 
             <!-- prévia da mensagem fica oculta: o texto só aparece no WhatsApp, ao tocar em "Agendar pelo WhatsApp" -->
@@ -1148,6 +1270,7 @@
     }
     return d;
   }
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
   function formatLong(d){
     return WEEKDAYS[d.getDay()] + ", " + d.getDate() + " de " + MONTHS[d.getMonth()] + " de " + d.getFullYear();
   }
@@ -1224,7 +1347,7 @@
 
   function renderCalendar(){
     if(!calDays || !calTitle) return;
-    calTitle.textContent = MONTHS[viewMonth] + " de " + viewYear;
+    calTitle.textContent = cap(MONTHS[viewMonth]) + " de " + viewYear;
     if(calPrev) calPrev.disabled = (viewYear < minYear) || (viewYear === minYear && viewMonth <= minMonth);
     if(calNext) calNext.disabled = (viewYear > maxYear) || (viewYear === maxYear && viewMonth >= maxMonth);
     calDays.innerHTML = "";
@@ -1305,7 +1428,7 @@
       timeChipsEl.appendChild(b);
     });
     if(timeLabelEl){
-      timeLabelEl.textContent = "4 · Que horas você pretende trazer o carro?";
+      timeLabelEl.innerHTML = '<span class="step-num" aria-hidden="true">4</span>Que horas você pretende trazer o carro?';
     }
     if(timeNoteEl){
       if(isSunday(chosen)){
@@ -1326,7 +1449,7 @@
     var dateShort = formatShort(chosen);
     var dur = DURATIONS[state.service] || 0;
     var endTime = dur ? addMinutes("00:00", endMin(toMin(state.time), dur)) : null;
-    if(selectedDateText) selectedDateText.textContent = dateLong + " · às " + state.time + (endTime ? " · término previsto ~" + endTime : "");
+    if(selectedDateText) selectedDateText.textContent = cap(dateLong) + " · Às " + state.time + (endTime ? " · Término previsto ~" + endTime : "");
     var msg = "Olá! Quero agendar um serviço na Estética Automotiva AL.\n\n" +
               "Serviço: " + label + "\n" +
               "Veículo: " + state.vehicle + "\n" +
