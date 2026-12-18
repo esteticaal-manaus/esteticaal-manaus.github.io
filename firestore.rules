@@ -32,7 +32,7 @@ service cloud.firestore {
         && d.keys().hasAll(['nome', 'whatsapp', 'servico', 'veiculo', 'dia', 'hora', 'blocos', 'status', 'criadoEm'])
         && d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 60
         && d.whatsapp is string && d.whatsapp.matches('^[0-9]{10,13}$')
-        && d.servico in ['Lavagem Simples', 'Lavagem com Cera', 'Lavagem com Descontaminação de Pintura + Enceramento', 'Lavagem com Cera + Higienização']
+        && d.servico is string && d.servico.size() >= 3 && d.servico.size() <= 80
         && d.veiculo in ['Carro de passeio', 'SUV / Picape', 'Outro tipo de carro']
         && (!('valor' in d) || d.valor == null || d.valor is int)
         && d.dia is string && d.dia.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
