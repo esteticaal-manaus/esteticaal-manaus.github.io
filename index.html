@@ -1606,6 +1606,7 @@
   function loadScript(src){
     return new Promise(function(res, rej){ var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   }
+  var live = false;  /* true quando a lista de horários está chegando do banco */
   if(cfg && cfg.apiKey){
     ready = loadScript("js/firebase-app-compat.js")
       .then(function(){ return loadScript("js/firebase-firestore-compat.js"); })
@@ -1615,8 +1616,8 @@
         if(cfg.emulador) db.useEmulator("127.0.0.1", cfg.emulador);  /* só para testes */
         var t = new Date(), today = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
         db.collection("horarios").where("dia", ">=", today).onSnapshot(function(snap){
-          var map = {}; snap.forEach(function(d){ map[d.id] = true; }); A.setOccupied(map);
-        }, function(err){ console.warn("horarios", err); });
+          live = true; var map = {}; snap.forEach(function(d){ map[d.id] = true; }); A.setOccupied(map);
+        }, function(err){ live = false; console.warn("horarios", err); });
         return db;
       })
       .catch(function(err){ console.warn("firebase", err); db = null; });
@@ -1652,7 +1653,7 @@
       showStatus("ok", "<strong>Horário reservado!</strong> Código <strong>" + code + "</strong>. Agora é só enviar a mensagem no WhatsApp para a gente confirmar. Não abriu? <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">Toque aqui</a>.");
     }).catch(function(err){
       if(win && !win.closed) win.close();
-      if(err && err.code === "permission-denied"){
+      if(err && err.code === "permission-denied" && live){  /* banco lendo normal: foi outra pessoa */
         showStatus("err", "<strong>Esse horário acabou de ser reservado por outra pessoa.</strong> Escolha outro horário ou dia no calendário.");
       } else {
         showStatus("err", "Não conseguimos reservar agora (sem internet?). Você pode <a href=\"" + waUrl("", o) + "\" target=\"_blank\" rel=\"noopener\">enviar o pedido pelo WhatsApp</a> mesmo assim, e a gente confirma o horário por lá.");
