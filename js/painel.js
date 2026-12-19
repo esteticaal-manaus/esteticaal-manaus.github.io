@@ -180,6 +180,7 @@
       if(st === "pendente" || st === "confirmado") html += '<button class="b-green" data-act="concluir" data-id="' + r.id + '">Concluir e receber</button>';
       if(st === "concluido" && !r.pago) html += '<button class="b-green" data-act="concluir" data-id="' + r.id + '">Registrar pagamento</button>';
       if(st === "pendente" || st === "confirmado") html += '<button class="b-red" data-act="cancelar" data-id="' + r.id + '">Cancelar e liberar horário</button>';
+      html += '<button class="b-red" data-act="excluir" data-id="' + r.id + '">Excluir</button>';
       html += "</div></div>";
     });
     $("agList").innerHTML = html;
@@ -196,6 +197,7 @@
     const r = pedidos.find(x => x.id === b.dataset.id); if(!r) return;
     const act = b.dataset.act, ref = db.collection("pedidos").doc(r.id);
     if(act === "concluir") return openPagamento(r);
+    if(act === "excluir") return excluir(r, b);
     let p;
     if(act === "confirmar") p = ref.update({ status: "confirmado" });
     else {
@@ -209,6 +211,31 @@
     b.disabled = true;
     p.catch(err => { b.disabled = false; fail("appMsg")(err); });
   });
+
+  /* excluir de vez: apaga o agendamento e libera os horários que ainda são dele
+     (de um cancelado, o horário já foi liberado e pode ser de outro cliente agora) */
+  function excluir(r, b){
+    if(!confirm("Excluir de vez o agendamento de " + r.nome + " (" + br(r.dia) + " às " + r.hora + ")? Não dá para desfazer.")) return;
+    const lancId = r.pago && r.pago.lancamento, apagaCaixa = !!lancId && lanc.some(l => l.id === lancId) &&
+      confirm("Esse serviço tem " + brl(r.pago.valor) + " lançado no Caixa. Apagar esse valor do Caixa também?\n\nOK = apagar do Caixa · Cancelar = manter no Caixa");
+    b.disabled = true;
+    const blocos = r.status === "cancelado" ? [] : (r.blocos || []);
+    Promise.all(blocos.map(id => db.collection("horarios").doc(id).get())).then(snaps => {
+      const batch = db.batch();
+      snaps.forEach(x => { if(x.exists && x.data().pedido === r.id) batch.delete(x.ref); });
+      if(apagaCaixa) batch.delete(db.collection("lancamentos").doc(lancId));
+      batch.delete(db.collection("pedidos").doc(r.id));
+      return batch.commit();
+    }).catch(err => { b.disabled = false; fail("appMsg")(err); });
+  }
+  $("limparCancBtn").onclick = () => {
+    const canc = pedidos.filter(r => r.status === "cancelado");
+    if(!canc.length) return msg("appMsg", "", "Não há agendamentos cancelados.");
+    if(!confirm("Excluir de vez " + canc.length + (canc.length === 1 ? " agendamento cancelado?" : " agendamentos cancelados?"))) return;
+    const lotes = []; for(let i = 0; i < canc.length; i += 400) lotes.push(canc.slice(i, i + 400));
+    Promise.all(lotes.map(l => { const batch = db.batch(); l.forEach(r => batch.delete(db.collection("pedidos").doc(r.id))); return batch.commit(); }))
+      .then(() => msg("appMsg", "ok", "Cancelados excluídos."), fail("appMsg"));
+  };
 
   /* concluir e receber: o valor entra no caixa */
   let pagPedido = null;
