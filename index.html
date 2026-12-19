@@ -814,6 +814,9 @@
   /* nome e WhatsApp do cliente + avisos da reserva */
   .contact-fields{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
   @media (max-width:420px){ .contact-fields{grid-template-columns:1fr} }
+  .car-fields .field-wide{grid-column:1 / -1}
+  @media (max-width:420px){ .car-fields{grid-template-columns:1fr 1fr} }
+  #carPlate{text-transform:uppercase; letter-spacing:.08em}
   .field{display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.7)}
   .field input{
     font:inherit; font-size:16px; font-weight:500; letter-spacing:0; text-transform:none; color:#fff;
@@ -1225,6 +1228,11 @@
             <div class="contact-fields">
               <label class="field"><span>Seu nome</span><input id="custName" type="text" autocomplete="name" maxlength="60" placeholder="Ex.: João Silva" /></label>
               <label class="field"><span>Seu WhatsApp</span><input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(92) 9 0000-0000" /></label>
+            </div>
+            <div class="contact-fields car-fields">
+              <label class="field field-wide"><span>Marca / Modelo</span><input id="carModel" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: Toyota Corolla" /></label>
+              <label class="field"><span>Cor</span><input id="carColor" type="text" maxlength="20" autocomplete="off" placeholder="Ex.: Prata" /></label>
+              <label class="field"><span>Placa</span><input id="carPlate" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC1D23" /></label>
             </div>
             <div class="booking-price" aria-live="polite">
               <span id="priceLabel">Valor · Lavagem Simples · Passeio</span>
@@ -1682,6 +1690,9 @@
   var btn = document.getElementById("bookBtn");
   var nameEl = document.getElementById("custName");
   var phoneEl = document.getElementById("custPhone");
+  var modelEl = document.getElementById("carModel");
+  var colorEl = document.getElementById("carColor");
+  var plateEl = document.getElementById("carPlate");
   var statusEl = document.getElementById("bookStatus");
   var WA = "5592985907646";
   var db = null, ready = null;
@@ -1692,6 +1703,12 @@
     if(d.length > 11 && d.indexOf("55") === 0) d = d.slice(2);
     return d;
   }
+  /* placa antiga (ABC1234) ou Mercosul (ABC1D23), sem traço e em maiúsculas */
+  function normPlate(s){ return (s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  plateEl.addEventListener("input", function(){
+    var v = normPlate(plateEl.value).slice(0, 7);
+    if(plateEl.value !== v) plateEl.value = v;
+  });
   function showStatus(kind, html){
     statusEl.className = "book-status" + (kind ? " " + kind : "");
     statusEl.innerHTML = html; statusEl.hidden = !html;
@@ -1700,7 +1717,7 @@
      ocupado e a tela muda a seleção, então a mensagem usa esta cópia */
   function snapshot(){
     var s = A.state;
-    return { nome: nameEl.value.trim(), label: A.label(), servico: s.service, veiculo: s.vehicle, valor: A.price(),
+    return { nome: nameEl.value.trim(), carro: modelEl.value.trim(), cor: colorEl.value.trim(), placa: normPlate(plateEl.value), label: A.label(), servico: s.service, veiculo: s.vehicle, valor: A.price(),
              dia: s.dateISO, diaTexto: A.dateShort(), hora: s.time, fim: A.endTime(), blocos: A.blocks() };
   }
   function message(code, o){
@@ -1709,6 +1726,7 @@
       "Nome: " + o.nome + "\n" +
       "Serviço: " + o.label + "\n" +
       "Veículo: " + o.veiculo + "\n" +
+      "Carro: " + o.carro + " · Cor: " + o.cor + " · Placa: " + o.placa + "\n" +
       "Valor: " + (o.valor ? "R$ " + o.valor : "a confirmar") + "\n" +
       "Dia: " + o.diaTexto + "\n" +
       "Horário que pretendo trazer o carro: " + o.hora + "\n" +
@@ -1724,6 +1742,14 @@
     phoneEl.setAttribute("aria-invalid", okPhone ? "false" : "true");
     if(!okName){ nameEl.focus(); return "Digite seu nome."; }
     if(!okPhone){ phoneEl.focus(); return "Digite seu WhatsApp com DDD, por exemplo (92) 9 8590-7646."; }
+    var okModel = modelEl.value.trim().length >= 2, okColor = colorEl.value.trim().length >= 3;
+    var okPlate = /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(normPlate(plateEl.value));
+    modelEl.setAttribute("aria-invalid", okModel ? "false" : "true");
+    colorEl.setAttribute("aria-invalid", okColor ? "false" : "true");
+    plateEl.setAttribute("aria-invalid", okPlate ? "false" : "true");
+    if(!okModel){ modelEl.focus(); return "Digite a marca e o modelo do carro."; }
+    if(!okColor){ colorEl.focus(); return "Digite a cor do carro."; }
+    if(!okPlate){ plateEl.focus(); return "Digite a placa do carro, por exemplo ABC1D23 ou ABC1234."; }
     return "";
   }
 
@@ -1766,6 +1792,7 @@
       batch.set(ref, {
         nome: o.nome.slice(0, 60), whatsapp: normPhone(phoneEl.value),
         servico: o.servico, veiculo: o.veiculo, valor: o.valor || null,
+        carro: o.carro.slice(0, 40), cor: o.cor.slice(0, 20), placa: o.placa,
         dia: o.dia, hora: o.hora, fim: o.fim || "", blocos: o.blocos,
         status: "pendente", criadoEm: firebase.firestore.FieldValue.serverTimestamp()
       });

@@ -28,7 +28,7 @@ service cloud.firestore {
 
     function validPedido(id) {
       let d = request.resource.data;
-      return d.keys().hasOnly(['nome', 'whatsapp', 'servico', 'veiculo', 'valor', 'dia', 'hora', 'fim', 'blocos', 'status', 'criadoEm'])
+      return d.keys().hasOnly(['nome', 'whatsapp', 'servico', 'veiculo', 'valor', 'dia', 'hora', 'fim', 'blocos', 'status', 'criadoEm', 'carro', 'cor', 'placa'])
         && d.keys().hasAll(['nome', 'whatsapp', 'servico', 'veiculo', 'dia', 'hora', 'blocos', 'status', 'criadoEm'])
         && d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 60
         && d.whatsapp is string && d.whatsapp.matches('^[0-9]{10,13}$')
@@ -38,6 +38,9 @@ service cloud.firestore {
         && d.dia is string && d.dia.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
         && d.hora is string && d.hora.matches('^[0-2][0-9]:[0-5][0-9]$')
         && (!('fim' in d) || d.fim is string)
+        && (!('carro' in d) || (d.carro is string && d.carro.size() <= 40))
+        && (!('cor' in d) || (d.cor is string && d.cor.size() <= 20))
+        && (!('placa' in d) || (d.placa is string && d.placa.matches('^[A-Z0-9]{7}$')))
         && d.blocos is list && d.blocos.size() >= 1 && d.blocos.size() <= 8
         && d.status == 'pendente'
         && d.criadoEm == request.time

@@ -204,6 +204,7 @@
       }
       html += '<div class="info"><h3>' + esc(r.nome) + ' <span class="badge s-' + st + '">' + (labels[st] || st) + "</span></h3>" +
         "<p>" + esc(r.servico) + " · " + esc(r.veiculo) + " · " + (r.valor ? "R$ " + r.valor : "valor a confirmar") + "</p>" +
+        (r.carro || r.placa ? "<p>" + esc([r.carro, r.cor, r.placa ? "placa " + r.placa : ""].filter(Boolean).join(" · ")) + "</p>" : "") +
         '<p class="meta">WhatsApp ' + esc(phoneFmt(r.whatsapp)) + " · código " + code + "</p></div>";
       html += '<div class="actions">';
       html += '<a class="btn b-wa" target="_blank" rel="noopener" data-wa="' + r.id + '" href="#">WhatsApp do cliente</a>';
