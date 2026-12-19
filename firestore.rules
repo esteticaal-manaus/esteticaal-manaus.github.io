@@ -53,6 +53,18 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // caixa (entradas e saídas): só a AL
+    match /lancamentos/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // configurações do site, como a lista de serviços e preços:
+    // o site lê, só a AL muda pelo painel
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /horarios/{slotId} {
       allow read: if true;
       allow create: if isAdmin() || (

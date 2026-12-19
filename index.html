@@ -636,6 +636,12 @@
   /* ---------- serviços 2x2 + combos premium ---------- */
   .svc-media-icon{display:grid; place-items:center; background:radial-gradient(circle at 30% 25%, rgba(var(--glow),.38), transparent 62%), linear-gradient(135deg,#0b1533,#05070d)}
   .svc-media-icon svg{width:30%; height:auto; color:#9db8ff; filter:drop-shadow(0 6px 24px rgba(var(--glow),.55))}
+  /* número ímpar de serviços: o último ocupa a linha toda, deitado (sem buraco) */
+  @media (min-width:761px){
+    .services-grid .svc:last-child:nth-child(odd){grid-column:1 / -1; flex-direction:row}
+    .services-grid .svc:last-child:nth-child(odd) .svc-media{flex:1; aspect-ratio:auto; min-height:300px}
+    .services-grid .svc:last-child:nth-child(odd) .svc-body{flex:1.1; justify-content:center}
+  }
   .combos-head{margin:52px 0 20px}
   .combos-head h2{font-size:clamp(32px, 5vw, 46px)}
   .combos-grid{display:grid; grid-template-columns:1fr; gap:16px}
@@ -1286,7 +1292,7 @@
         </details>
         <details>
           <summary>Quanto tempo leva cada serviço?</summary>
-          <p>Lavagem simples ±1h · Lavagem com cera ±1h30 · Descontaminação + enceramento ±2h30 · Lavagem técnica do motor ±1h · Combos 1, 2 e 4 ±2h30 · Combo 3 ±3h. No sábado, se o serviço passar do meio-dia, conta também a pausa de almoço (12h às 13h).</p>
+          <p id="faqTempos">Lavagem simples ±1h · Lavagem com cera ±1h30 · Descontaminação + enceramento ±2h30 · Lavagem técnica do motor ±1h · Combos 1, 2 e 4 ±2h30 · Combo 3 ±3h. No sábado, se o serviço passar do meio-dia, conta também a pausa de almoço (12h às 13h).</p>
         </details>
         <details>
           <summary>Vocês atendem motos?</summary>
@@ -1511,15 +1517,13 @@
   function bindChips(containerId, key){
     var container = document.getElementById(containerId);
     if(!container) return;
-    var chips = container.querySelectorAll(".chip");
-    chips.forEach(function(chip){
-      chip.addEventListener("click", function(){
-        chips.forEach(function(c){ c.setAttribute("aria-pressed","false"); });
-        chip.setAttribute("aria-pressed","true");
-        var attr = key === "service" ? "data-service" : (key === "vehicle" ? "data-vehicle" : "data-time");
-        state[key] = chip.getAttribute(attr);
-        update();
-      });
+    container.addEventListener("click", function(e){
+      var chip = e.target.closest(".chip"); if(!chip || !container.contains(chip)) return;
+      container.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+      chip.setAttribute("aria-pressed","true");
+      var attr = key === "service" ? "data-service" : (key === "vehicle" ? "data-vehicle" : "data-time");
+      state[key] = chip.getAttribute(attr);
+      update();
     });
   }
 
@@ -1659,13 +1663,72 @@
 
   bindChips("serviceChips", "service");
   bindChips("vehicleChips", "vehicle");
-  document.querySelectorAll(".svc-cta[data-pick-service]").forEach(function(link){
-    link.addEventListener("click", function(){
-      var svc = link.getAttribute("data-pick-service");
-      var chip = document.querySelector('#serviceChips .chip[data-service="' + svc + '"]');
-      if(chip) chip.click();
-    });
+  document.addEventListener("click", function(e){
+    var link = e.target.closest(".svc-cta[data-pick-service]"); if(!link) return;
+    var chip = document.querySelector('#serviceChips .chip[data-service="' + link.getAttribute("data-pick-service").replace(/"/g, '\\"') + '"]');
+    if(chip) chip.click();
   });
+
+  /* ---------- serviços vindos do painel (config/servicos no banco) ----------
+     Redesenha cards, combos, tabela de preços e opções do agendamento.
+     Sem banco, fica o conteúdo escrito acima. */
+  function escH(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function durTxt(m){ var h = Math.floor(m / 60), r = m % 60; return "±" + (h ? h + "h" : "") + (r ? (h ? String(r).padStart(2, "0") : r + "min") : ""); }
+  var CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var ICON_MEDIA = '<div class="svc-media svc-media-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>';
+  var mediaByKey = {};
+  document.querySelectorAll(".services-grid .svc").forEach(function(a){
+    var cta = a.querySelector(".svc-cta[data-pick-service]"), m = a.querySelector(".svc-media");
+    if(cta && m){ var c = m.cloneNode(true); var n = c.querySelector(".svc-num"); if(n) n.remove(); var t = c.querySelector(".svc-tag"); if(t) t.remove(); mediaByKey[cta.getAttribute("data-pick-service")] = c.outerHTML; }
+  });
+  function pricesHtml(x){
+    return '<div class="svc-prices" aria-label="Preços"><div class="price-row"><span>Carro de passeio</span><strong>R$ ' + escH(x.passeio) + '</strong></div><div class="price-row"><span>SUV</span><strong>R$ ' + escH(x.suv) + "</strong></div></div>";
+  }
+  function listHtml(itens){ return (itens && itens.length) ? '<ul class="svc-list">' + itens.map(function(t){ return "<li>" + CHECK_SVG + escH(t) + "</li>"; }).join("") + "</ul>" : ""; }
+  function setServices(lista){
+    lista = (lista || []).filter(function(x){ return x && x.key && x.ativo !== false; });
+    if(!lista.length) return;
+    [DURATIONS, PRICES, SERVICE_LABEL].forEach(function(o){ Object.keys(o).forEach(function(k){ delete o[k]; }); });
+    lista.forEach(function(x){
+      DURATIONS[x.key] = +x.dur || 60;
+      PRICES[x.key] = { "Carro de passeio": +x.passeio || null, "SUV / Picape": +x.suv || null };
+      SERVICE_LABEL[x.key] = x.tag ? x.tag + " · " + x.titulo : x.titulo;
+    });
+    var svcs = lista.filter(function(x){ return x.grupo !== "combo"; }), combos = lista.filter(function(x){ return x.grupo === "combo"; });
+    var grid = document.querySelector(".services-grid");
+    if(grid) grid.innerHTML = svcs.map(function(x, i){
+      var base = mediaByKey[x.key] || ICON_MEDIA, cut = base.lastIndexOf("</div>");
+      var media = base.slice(0, cut) + '<span class="svc-num">' + String(i + 1).padStart(2, "0") + "</span>" + base.slice(cut);
+      return '<article class="svc">' + media + '<div class="svc-body"><h3>' + escH(x.titulo) + "</h3>" + (x.descricao ? "<p>" + escH(x.descricao) + "</p>" : "") +
+        listHtml(x.itens) + pricesHtml(x) + '<div class="svc-foot"><span class="svc-note">' + escH((x.nota ? x.nota + " · " : "") + durTxt(+x.dur || 60)) + '</span><a class="svc-cta" href="#agendar" data-pick-service="' + escH(x.key) + '">Quero este →</a></div></div></article>';
+    }).join("");
+    var cg = document.querySelector(".combos-grid"), ch = document.querySelector(".combos-head");
+    if(cg){
+      cg.hidden = !combos.length; if(ch) ch.hidden = !combos.length;
+      cg.innerHTML = combos.map(function(x){
+        return '<article class="combo' + (x.destaque ? " is-top" : "") + '"><div class="combo-top">' + (x.tag ? '<span class="combo-kicker">' + escH(x.tag) + "</span>" : "<span></span>") + (x.destaque ? "<em>" + escH(x.destaque) + "</em>" : "") + "</div>" +
+          "<h3>" + escH(x.titulo) + "</h3>" + listHtml(x.itens) + pricesHtml(x) +
+          '<div class="svc-foot"><span class="svc-note">' + escH((x.nota ? x.nota + " · " : "") + durTxt(+x.dur || 60)) + '</span><a class="svc-cta" href="#agendar" data-pick-service="' + escH(x.key) + '">Quero este →</a></div></article>';
+      }).join("");
+    }
+    var table = document.querySelector(".price-table");
+    if(table){
+      var row = function(x){
+        var b = x.tag ? escH(x.tag) + "<small>" + escH(x.titulo) + " · " + durTxt(+x.dur || 60) + "</small>" : escH(x.titulo) + "<small>" + durTxt(+x.dur || 60) + "</small>";
+        return '<div class="price-table-row"><b>' + b + "</b><span>R$ " + escH(x.passeio) + "</span><span>R$ " + escH(x.suv) + "</span></div>";
+      };
+      table.innerHTML = '<div class="price-table-head"><span>Serviço</span><span>Passeio</span><span>SUV / Picape</span></div>' +
+        svcs.map(row).join("") + (combos.length ? '<div class="price-table-sub">Combos Premium</div>' + combos.map(row).join("") : "");
+    }
+    var chipsEl = document.getElementById("serviceChips");
+    if(!DURATIONS[state.service]) state.service = lista[0].key;
+    if(chipsEl) chipsEl.innerHTML = lista.map(function(x){
+      return '<button type="button" class="chip" data-service="' + escH(x.key) + '" aria-pressed="' + (x.key === state.service) + '">' + escH(x.chip || (x.tag ? x.tag + " · " + x.titulo : x.titulo)) + "</button>";
+    }).join("");
+    var faq = document.getElementById("faqTempos");
+    if(faq) faq.textContent = lista.map(function(x){ return (x.tag || x.chip || x.titulo) + " " + durTxt(+x.dur || 60); }).join(" · ") + ". No sábado, se o serviço passar do meio-dia, conta também a pausa de almoço (12h às 13h).";
+    update();
+  }
   renderCalendar();
   update();
 
@@ -1677,6 +1740,7 @@
     label: function(){ return SERVICE_LABEL[state.service] || state.service; },
     dateShort: function(){ return formatShort(fromISO(state.dateISO)); },
     setOccupied: function(map){ occupied = map; update(); },
+    setServices: setServices,
     isFree: function(){ return isFree(state.dateISO, state.time) && availableTimes(fromISO(state.dateISO)).indexOf(state.time) !== -1; }
   };
 })();
@@ -1768,6 +1832,9 @@
         db.collection("horarios").where("dia", ">=", today).onSnapshot(function(snap){
           live = true; var map = {}; snap.forEach(function(d){ map[d.id] = true; }); A.setOccupied(map);
         }, function(err){ live = false; console.warn("horarios", err); });
+        db.collection("config").doc("servicos").onSnapshot(function(d){
+          if(d.exists && d.data().lista) A.setServices(d.data().lista);
+        }, function(err){ console.warn("servicos", err); });
         return db;
       })
       .catch(function(err){ console.warn("firebase", err); db = null; });

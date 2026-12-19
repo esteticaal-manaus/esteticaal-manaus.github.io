@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#0b0e12" />
-<title>Painel de agendamentos · Estética Automotiva AL</title>
+<title>Sistema · Estética Automotiva AL</title>
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2" />
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,43 +14,56 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#0b0e12; --surface:#141920; --surface-2:#1a212c; --line:#26303d; --ink:#f2f5f7; --ink-2:#c3ccd5; --ink-3:#8b98a6;
-        --accent:#2a66ff; --glow:42,102,255; --wa:#1faa55; --red:#ff6b6b; --amber:#f5b942}
+        --accent:#2a66ff; --glow:42,102,255; --wa:#1faa55; --red:#ff6b6b; --green:#3ccf7e; --amber:#f5b942}
   *{box-sizing:border-box}
   body{margin:0; font-family:"Archivo",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; -webkit-font-smoothing:antialiased}
-  .wrap{max-width:980px; margin:0 auto; padding:0 16px}
-  header{position:sticky; top:0; z-index:5; background:rgba(11,14,18,.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
-  .top{display:flex; align-items:center; gap:12px; min-height:64px}
-  .top img{width:42px; height:42px}
-  .top h1{font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:26px; letter-spacing:.03em; margin:0; line-height:1}
-  .top small{display:block; font-size:12px; color:var(--ink-3); letter-spacing:.08em; text-transform:uppercase}
-  .top .sp{flex:1}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 16px}
+  header{position:sticky; top:0; z-index:5; background:rgba(11,14,18,.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
+  .top{display:flex; align-items:center; gap:12px; min-height:60px}
+  .top img{width:40px; height:40px}
+  .top h1{font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:25px; letter-spacing:.03em; margin:0; line-height:1}
+  .top small{display:block; font-size:11.5px; color:var(--ink-3); letter-spacing:.08em; text-transform:uppercase}
+  .sp{flex:1}
+  #who{font-size:13px; color:var(--ink-3)}
+  @media (max-width:560px){ #who{display:none} }
+  nav.menu{display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding:0 16px 8px}
+  nav.menu::-webkit-scrollbar{display:none}
+  nav.menu a{flex:none; color:var(--ink-2); text-decoration:none; font-weight:700; font-size:14.5px; padding:8px 14px; border-radius:10px}
+  nav.menu a:hover{background:var(--surface)}
+  nav.menu a[aria-current]{background:var(--accent); color:#fff}
   button,.btn{font:inherit; font-weight:700; font-size:14.5px; border-radius:11px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
     padding:9px 14px; min-height:42px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px}
   button:hover,.btn:hover{border-color:rgba(var(--glow),.7)}
   .b-blue{background:var(--accent); border-color:var(--accent); color:#fff}
   .b-wa{background:var(--wa); border-color:var(--wa); color:#fff}
+  .b-green{background:rgba(60,207,126,.15); border-color:rgba(60,207,126,.5); color:#9ff0c2}
   .b-red{color:#ffb3b3; border-color:rgba(255,107,107,.45)}
+  .b-sm{min-height:34px; padding:5px 10px; font-size:13px}
   button[disabled]{opacity:.5; pointer-events:none}
-  main{padding:20px 0 60px}
+  main{padding:20px 0 70px}
   .card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px}
   .login{max-width:420px; margin:60px auto; text-align:center}
   .login p{color:var(--ink-2)}
   .msg{margin:12px 0; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-2)}
   .msg.err{border-color:rgba(255,107,107,.5); color:#ffc9c9}
-  .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 18px}
-  .toolbar .sp{flex:1}
-  .stats{display:flex; gap:10px; flex-wrap:wrap}
-  .stat{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-size:13px; color:var(--ink-3)}
-  .stat b{color:var(--ink); font-size:16px; margin-right:4px}
+  .msg.ok{border-color:rgba(60,207,126,.5); color:#bdf5d4}
+  .view-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 16px}
+  .view-head h2{font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:34px; letter-spacing:.03em; margin:0; line-height:1}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 16px}
+  .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:0 0 18px}
+  .stat{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+  .stat span{display:block; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
+  .stat b{display:block; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:30px; letter-spacing:.02em; line-height:1.1}
+  .stat.pos b{color:var(--green)} .stat.neg b{color:#ff9b9b}
   .day{margin:22px 0 10px; display:flex; align-items:baseline; gap:10px}
-  .day h2{font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:28px; letter-spacing:.03em; margin:0}
+  .day h3{font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:26px; letter-spacing:.03em; margin:0}
   .day span{color:var(--ink-3); font-size:13px}
   .item{display:grid; grid-template-columns:96px 1fr; gap:14px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px}
   .item.cancelado{opacity:.5}
   .item.bloqueio{border-style:dashed}
   .when{font-family:"Bebas Neue",sans-serif; font-size:30px; line-height:1; letter-spacing:.03em}
   .when small{display:block; font-family:"Archivo",sans-serif; font-size:12.5px; color:var(--ink-3); letter-spacing:0; margin-top:4px}
-  .info h3{margin:0 0 2px; font-size:16.5px}
+  .info h4{margin:0 0 2px; font-size:16.5px}
   .info p{margin:0; color:var(--ink-2); font-size:14.5px}
   .info .meta{color:var(--ink-3); font-size:13px; margin-top:4px}
   .badge{display:inline-block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:4px 8px; border-radius:999px; margin-left:6px; vertical-align:2px}
@@ -62,25 +75,71 @@
   .actions{grid-column:1 / -1; display:flex; gap:8px; flex-wrap:wrap}
   .actions button,.actions .btn{min-height:38px; padding:7px 12px; font-size:13.5px}
   .empty{color:var(--ink-3); text-align:center; padding:40px 0}
-  dialog{background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:20px; width:min(440px, 94vw)}
+  .table{background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden}
+  .tr{display:grid; grid-template-columns:88px 1fr auto auto; gap:12px; align-items:center; padding:11px 14px; border-top:1px solid var(--line); font-size:14.5px}
+  .tr:first-child{border-top:0}
+  .tr .d{color:var(--ink-3); font-size:13px}
+  .tr .v{font-weight:800; white-space:nowrap}
+  .tr .v.in{color:var(--green)} .tr .v.out{color:#ff9b9b}
+  .tr small{display:block; color:var(--ink-3); font-size:12.5px}
+  @media (max-width:560px){ .tr{grid-template-columns:1fr auto auto} .tr .d{grid-column:1 / -1} }
+  .cli{background:var(--surface); border:1px solid var(--line); border-radius:14px; margin-bottom:10px}
+  .cli summary{list-style:none; cursor:pointer; padding:14px; display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:center}
+  .cli summary::-webkit-details-marker{display:none}
+  .cli h4{margin:0; font-size:16px}
+  .cli .sub{color:var(--ink-3); font-size:13px}
+  .cli .tot{text-align:right; font-weight:800}
+  .cli .tot small{display:block; color:var(--ink-3); font-weight:600; font-size:12px}
+  .cli .body{padding:0 14px 14px; border-top:1px solid var(--line)}
+  .hist{display:grid; grid-template-columns:90px 1fr auto; gap:10px; padding:8px 0; border-top:1px dashed var(--line); font-size:14px}
+  .hist:first-of-type{border-top:0}
+  .svc-ed{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px}
+  .svc-ed.off{opacity:.6}
+  .svc-ed-top{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+  .svc-ed-top b{font-size:16px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .grid4{display:grid; grid-template-columns:repeat(4, 1fr); gap:10px}
+  @media (max-width:640px){ .grid4{grid-template-columns:1fr 1fr} .grid2{grid-template-columns:1fr} }
+  .bars{display:grid; gap:8px}
+  .bar{display:grid; grid-template-columns:minmax(90px, 160px) 1fr auto; gap:10px; align-items:center; font-size:14px}
+  .bar .track{height:12px; border-radius:6px; background:var(--surface-2); overflow:hidden}
+  .bar .fill{height:100%; border-radius:6px; background:var(--accent)}
+  .bar .fill.out{background:#e46a6a}
+  .bar b{white-space:nowrap; font-size:13.5px}
+  .bar span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-2)}
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:760px){ .panels{grid-template-columns:1fr} }
+  .panels h3{margin:0 0 12px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
+  dialog{background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:20px; width:min(480px, 94vw); max-height:92vh}
   dialog::backdrop{background:rgba(0,0,0,.6)}
   dialog h2{font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:28px; margin:0 0 12px}
   .row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   label{display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:12px}
-  input,select{font:inherit; font-size:15px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-height:44px; text-transform:none; letter-spacing:0}
-  .dlg-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:6px}
+  label.inline{flex-direction:row; align-items:center; gap:8px; margin:0}
+  input,select,textarea{font:inherit; font-size:15px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-height:44px; text-transform:none; letter-spacing:0; width:100%}
+  input[type=checkbox]{width:auto; min-height:0}
+  textarea{min-height:80px; resize:vertical}
+  .dlg-actions{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:6px}
+  .hint{color:var(--ink-3); font-size:13.5px; margin:0 0 14px}
   @media (max-width:520px){ .item{grid-template-columns:1fr} .when{font-size:26px} }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap top">
-    <img src="img/logo-112.png" alt="" width="42" height="42" />
-    <div><h1>Agendamentos</h1><small>Estética Automotiva AL</small></div>
+    <img src="img/logo-112.png" alt="" width="40" height="40" />
+    <div><h1>Sistema AL</h1><small>Estética Automotiva AL</small></div>
     <span class="sp"></span>
-    <span id="who" style="font-size:13px;color:var(--ink-3)"></span>
-    <button id="logoutBtn" hidden>Sair</button>
+    <span id="who"></span>
+    <button id="logoutBtn" class="b-sm" hidden>Sair</button>
   </div>
+  <nav class="wrap menu" id="menu" hidden>
+    <a href="#agenda" data-v="agenda">Agenda</a>
+    <a href="#caixa" data-v="caixa">Caixa</a>
+    <a href="#clientes" data-v="clientes">Clientes</a>
+    <a href="#servicos" data-v="servicos">Serviços</a>
+    <a href="#relatorios" data-v="relatorios">Relatórios</a>
+  </nav>
 </header>
 
 <main class="wrap">
@@ -92,27 +151,124 @@
   </div>
 
   <div id="app" hidden>
-    <div class="toolbar">
-      <div class="stats" id="stats"></div>
-      <span class="sp"></span>
-      <label style="flex-direction:row;align-items:center;gap:8px;margin:0;font-size:12px"><input type="checkbox" id="showPast" style="min-height:0" /> Ver últimos 30 dias</label>
-      <button id="blockBtn">Bloquear horário</button>
-    </div>
     <div id="appMsg"></div>
-    <div id="list"></div>
+
+    <!-- AGENDA -->
+    <section id="v-agenda" hidden>
+      <div class="view-head"><h2>Agenda</h2><span class="sp"></span>
+        <button id="novoBtn" class="b-blue">+ Novo agendamento</button>
+        <button id="blockBtn">Bloquear horário</button>
+      </div>
+      <div class="toolbar">
+        <select id="agFiltro" style="width:auto">
+          <option value="prox">Próximos</option>
+          <option value="hoje">Hoje</option>
+          <option value="30">Últimos 30 dias</option>
+          <option value="todos">Todos</option>
+        </select>
+      </div>
+      <div class="stats" id="agStats"></div>
+      <div id="agList"></div>
+    </section>
+
+    <!-- CAIXA -->
+    <section id="v-caixa" hidden>
+      <div class="view-head"><h2>Caixa</h2><span class="sp"></span>
+        <button id="entradaBtn" class="b-green">+ Entrada</button>
+        <button id="saidaBtn" class="b-red">+ Saída</button>
+      </div>
+      <div class="toolbar"><input type="month" id="cxMes" style="width:auto" /></div>
+      <div class="stats" id="cxStats"></div>
+      <div id="cxList"></div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="v-clientes" hidden>
+      <div class="view-head"><h2>Clientes</h2></div>
+      <div class="toolbar"><input type="search" id="cliBusca" placeholder="Buscar por nome, telefone, placa ou carro" /></div>
+      <p class="hint" id="cliResumo"></p>
+      <div id="cliList"></div>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section id="v-servicos" hidden>
+      <div class="view-head"><h2>Serviços e preços</h2><span class="sp"></span>
+        <button id="svcNovo">+ Novo serviço</button>
+        <button id="svcSalvar" class="b-blue">Salvar no site</button>
+      </div>
+      <p class="hint">O que você salvar aqui aparece no site na hora: cards, tabela de preços e opções do agendamento. Para tirar um serviço do ar sem apagar, desmarque <strong>Ativo</strong>.</p>
+      <div id="svcMsg"></div>
+      <div id="svcList"></div>
+    </section>
+
+    <!-- RELATÓRIOS -->
+    <section id="v-relatorios" hidden>
+      <div class="view-head"><h2>Relatórios</h2></div>
+      <div class="toolbar">
+        <select id="rpPeriodo" style="width:auto">
+          <option value="mes">Este mês</option>
+          <option value="mesant">Mês passado</option>
+          <option value="30">Últimos 30 dias</option>
+          <option value="ano">Este ano</option>
+          <option value="custom">Escolher datas</option>
+        </select>
+        <input type="date" id="rpDe" style="width:auto" hidden />
+        <input type="date" id="rpAte" style="width:auto" hidden />
+      </div>
+      <div class="stats" id="rpStats"></div>
+      <div class="panels">
+        <div class="card"><h3>Entradas no período</h3><div class="bars" id="rpTempo"></div></div>
+        <div class="card"><h3>Formas de pagamento</h3><div class="bars" id="rpFormas"></div></div>
+        <div class="card"><h3>Serviços mais feitos</h3><div class="bars" id="rpServicos"></div></div>
+        <div class="card"><h3>Despesas por categoria</h3><div class="bars" id="rpDespesas"></div></div>
+      </div>
+    </section>
   </div>
 </main>
 
+<!-- novo agendamento -->
+<dialog id="novoDlg">
+  <form method="dialog">
+    <h2>Novo agendamento</h2>
+    <p class="hint">Para cliente que marcou pelo WhatsApp, telefone ou na hora. O horário some do site.</p>
+    <div class="row">
+      <label>Nome<input type="text" id="nNome" maxlength="60" /></label>
+      <label>WhatsApp<input type="tel" id="nTel" maxlength="16" placeholder="(92) 9 0000-0000" /></label>
+    </div>
+    <label>Serviço<select id="nSvc"></select></label>
+    <div class="row">
+      <label>Tipo do carro<select id="nVeic"><option>Carro de passeio</option><option>SUV / Picape</option><option>Outro tipo de carro</option></select></label>
+      <label>Valor (R$)<input type="number" id="nValor" min="0" step="1" inputmode="numeric" /></label>
+    </div>
+    <label>Marca / Modelo<input type="text" id="nCarro" maxlength="40" /></label>
+    <div class="row">
+      <label>Cor<input type="text" id="nCor" maxlength="20" /></label>
+      <label>Placa<input type="text" id="nPlaca" maxlength="8" style="text-transform:uppercase" /></label>
+    </div>
+    <div class="row">
+      <label>Dia<input type="date" id="nDia" /></label>
+      <label>Horário<select id="nHora"></select></label>
+    </div>
+    <p class="hint" id="nFim"></p>
+    <div id="novoMsg"></div>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Fechar</button>
+      <button id="novoSave" class="b-blue" value="ok">Agendar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- bloquear horário -->
 <dialog id="blockDlg">
-  <form method="dialog" id="blockForm">
+  <form method="dialog">
     <h2>Bloquear horário</h2>
-    <p style="margin:0 0 14px;color:var(--ink-2);font-size:14px">Para cliente que marcou direto com vocês, folga ou imprevisto. O horário some do site.</p>
-    <label>Dia<input type="date" id="bDia" required /></label>
+    <p class="hint">Folga, imprevisto ou compromisso. O horário some do site.</p>
+    <label>Dia<input type="date" id="bDia" /></label>
     <div class="row">
       <label>Das<select id="bIni"></select></label>
       <label>Até<select id="bFim"></select></label>
     </div>
-    <label>Motivo (opcional)<input type="text" id="bMotivo" maxlength="60" placeholder="Ex.: cliente do WhatsApp — Hilux" /></label>
+    <label>Motivo (opcional)<input type="text" id="bMotivo" maxlength="60" placeholder="Ex.: folga" /></label>
     <div id="blockMsg"></div>
     <div class="dlg-actions">
       <button value="cancel" formnovalidate>Fechar</button>
@@ -121,158 +277,50 @@
   </form>
 </dialog>
 
+<!-- concluir e receber -->
+<dialog id="pagDlg">
+  <form method="dialog">
+    <h2>Concluir e receber</h2>
+    <p class="hint" id="pagInfo"></p>
+    <div class="row">
+      <label>Valor recebido (R$)<input type="number" id="pValor" min="0" step="0.01" inputmode="decimal" /></label>
+      <label>Forma<select id="pForma"></select></label>
+    </div>
+    <label>Data do recebimento<input type="date" id="pDia" /></label>
+    <div id="pagMsg"></div>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Fechar</button>
+      <button id="pagSemValor" type="button">Concluir sem lançar no caixa</button>
+      <button id="pagSave" class="b-blue" value="ok">Concluir</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- lançamento no caixa -->
+<dialog id="lancDlg">
+  <form method="dialog">
+    <h2 id="lancTitulo">Entrada</h2>
+    <div class="row">
+      <label>Valor (R$)<input type="number" id="lValor" min="0" step="0.01" inputmode="decimal" /></label>
+      <label>Data<input type="date" id="lDia" /></label>
+    </div>
+    <div class="row">
+      <label>Categoria<select id="lCat"></select></label>
+      <label>Forma<select id="lForma"></select></label>
+    </div>
+    <label>Descrição<input type="text" id="lDesc" maxlength="80" placeholder="Ex.: shampoo automotivo 5L" /></label>
+    <div id="lancMsg"></div>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Fechar</button>
+      <button id="lancSave" class="b-blue" value="ok">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
 <script src="config.js"></script>
 <script src="js/firebase-app-compat.js"></script>
 <script src="js/firebase-auth-compat.js"></script>
 <script src="js/firebase-firestore-compat.js"></script>
-<script>
-(function(){
-  var ADMIN = "esteticaautomotivaal.manaus@gmail.com";
-  var $ = function(id){ return document.getElementById(id); };
-  var WEEK = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
-  var MONTHS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-  var LUNCH_START = 12 * 60, LUNCH_END = 13 * 60;
-  var db, unsub = null, rows = [];
-
-  function iso(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
-  function fromIso(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
-  function toMin(t){ var p = t.split(":"); return +p[0] * 60 + +p[1]; }
-  function hm(m){ return String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"); }
-  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
-  function msg(el, kind, text){ $(el).innerHTML = text ? '<div class="msg ' + (kind || "") + '">' + text + "</div>" : ""; }
-  function phoneFmt(p){ p = p || ""; return p.length === 11 ? "(" + p.slice(0,2) + ") " + p.slice(2,3) + " " + p.slice(3,7) + "-" + p.slice(7) : p; }
-
-  var cfg = window.AL_FIREBASE;
-  if(!cfg || !cfg.apiKey){
-    $("loginBox").hidden = false; $("loginBtn").hidden = true;
-    msg("loginMsg", "err", "O banco de dados ainda não foi configurado (config.js).");
-    return;
-  }
-  firebase.initializeApp(cfg);
-  db = firebase.firestore();
-  if(cfg.emulador){ db.useEmulator("127.0.0.1", cfg.emulador); firebase.auth().useEmulator("http://127.0.0.1:" + cfg.emuladorAuth); }  /* só para testes */
-
-  $("loginBtn").onclick = function(){
-    var pr = new firebase.auth.GoogleAuthProvider();
-    pr.setCustomParameters({ login_hint: ADMIN, prompt: "select_account" });
-    firebase.auth().signInWithPopup(pr).catch(function(e){
-      if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].indexOf(e.code) !== -1) return firebase.auth().signInWithRedirect(pr);
-      if(e.code !== "auth/popup-closed-by-user") msg("loginMsg", "err", "Não deu para entrar: " + esc(e.code));
-    });
-  };
-  $("logoutBtn").onclick = function(){ firebase.auth().signOut(); };
-
-  firebase.auth().onAuthStateChanged(function(u){
-    if(unsub){ unsub(); unsub = null; }
-    var ok = u && u.email === ADMIN && u.emailVerified;
-    $("loginBox").hidden = !!ok; $("app").hidden = !ok; $("logoutBtn").hidden = !u;
-    $("who").textContent = u ? u.email : "";
-    if(u && !ok) msg("loginMsg", "err", "A conta " + esc(u.email) + " não tem acesso. Saia e entre com a conta da AL.");
-    else msg("loginMsg", "", "");
-    if(ok) listen();
-  });
-
-  function listen(){
-    if(unsub) unsub();
-    var from = new Date(); from.setDate(from.getDate() - ($("showPast").checked ? 30 : 0));
-    unsub = db.collection("pedidos").where("dia", ">=", iso(from)).orderBy("dia").onSnapshot(function(snap){
-      rows = []; snap.forEach(function(d){ var x = d.data(); x.id = d.id; rows.push(x); });
-      rows.sort(function(a, b){ return a.dia === b.dia ? (a.hora < b.hora ? -1 : 1) : (a.dia < b.dia ? -1 : 1); });
-      render(); msg("appMsg", "", "");
-    }, function(e){ msg("appMsg", "err", "Erro ao ler os agendamentos: " + esc(e.code || e.message)); });
-  }
-  $("showPast").onchange = listen;
-
-  function render(){
-    var c = { pendente: 0, confirmado: 0 };
-    rows.forEach(function(r){ if(r.status in c) c[r.status]++; });
-    $("stats").innerHTML = '<span class="stat"><b>' + c.pendente + '</b>aguardando confirmação</span><span class="stat"><b>' + c.confirmado + "</b>confirmados</span>";
-    if(!rows.length){ $("list").innerHTML = '<p class="empty">Nenhum agendamento por enquanto.</p>'; return; }
-    var html = "", last = "";
-    rows.forEach(function(r){
-      if(r.dia !== last){
-        last = r.dia; var d = fromIso(r.dia);
-        html += '<div class="day"><h2>' + WEEK[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()] + "</h2><span>" + r.dia.split("-").reverse().join("/") + "</span></div>";
-      }
-      var st = r.status || "pendente", code = r.id.slice(0, 6).toUpperCase();
-      var labels = { pendente: "Aguardando", confirmado: "Confirmado", concluido: "Concluído", cancelado: "Cancelado", bloqueio: "Bloqueado" };
-      html += '<div class="item ' + st + '"><div class="when">' + esc(r.hora) + "<small>até ~" + esc(r.fim || "") + "</small></div>";
-      if(st === "bloqueio"){
-        html += '<div class="info"><h3>Horário bloqueado <span class="badge s-bloqueio">Bloqueio</span></h3><p>' + esc(r.motivo || "Sem motivo informado") + "</p></div>";
-        html += '<div class="actions"><button class="b-red" data-act="unblock" data-id="' + r.id + '">Liberar horário</button></div></div>';
-        return;
-      }
-      html += '<div class="info"><h3>' + esc(r.nome) + ' <span class="badge s-' + st + '">' + (labels[st] || st) + "</span></h3>" +
-        "<p>" + esc(r.servico) + " · " + esc(r.veiculo) + " · " + (r.valor ? "R$ " + r.valor : "valor a confirmar") + "</p>" +
-        (r.carro || r.placa ? "<p>" + esc([r.carro, r.cor, r.placa ? "placa " + r.placa : ""].filter(Boolean).join(" · ")) + "</p>" : "") +
-        '<p class="meta">WhatsApp ' + esc(phoneFmt(r.whatsapp)) + " · código " + code + "</p></div>";
-      html += '<div class="actions">';
-      html += '<a class="btn b-wa" target="_blank" rel="noopener" data-wa="' + r.id + '" href="#">WhatsApp do cliente</a>';
-      if(st === "pendente") html += '<button class="b-blue" data-act="confirmar" data-id="' + r.id + '">Confirmar</button>';
-      if(st === "confirmado") html += '<button data-act="concluir" data-id="' + r.id + '">Marcar como concluído</button>';
-      if(st === "pendente" || st === "confirmado") html += '<button class="b-red" data-act="cancelar" data-id="' + r.id + '">Cancelar e liberar horário</button>';
-      html += "</div></div>";
-    });
-    $("list").innerHTML = html;
-    $("list").querySelectorAll("[data-wa]").forEach(function(a){
-      var r = rows.filter(function(x){ return x.id === a.getAttribute("data-wa"); })[0];
-      var d = fromIso(r.dia), first = (r.nome || "").split(" ")[0];
-      var txt = r.status === "confirmado" || r.status === "concluido"
-        ? "Olá, " + first + "! Aqui é da Estética Automotiva AL."
-        : "Olá, " + first + "! Aqui é da Estética Automotiva AL. Seu horário de " + WEEK[d.getDay()].toLowerCase() + ", " + r.dia.split("-").reverse().join("/") + ", às " + r.hora + " (" + r.servico + ") está confirmado. Até lá!";
-      a.href = "https://wa.me/55" + r.whatsapp + "?text=" + encodeURIComponent(txt);
-    });
-  }
-
-  $("list").addEventListener("click", function(e){
-    var b = e.target.closest("button[data-act]"); if(!b) return;
-    var r = rows.filter(function(x){ return x.id === b.getAttribute("data-id"); })[0]; if(!r) return;
-    var act = b.getAttribute("data-act"), ref = db.collection("pedidos").doc(r.id);
-    b.disabled = true;
-    var p;
-    if(act === "confirmar") p = ref.update({ status: "confirmado" });
-    else if(act === "concluir") p = ref.update({ status: "concluido" });
-    else if(act === "cancelar" || act === "unblock"){
-      var q = act === "cancelar" ? "Cancelar o agendamento de " + r.nome + " e liberar o horário no site?" : "Liberar este horário no site?";
-      if(!confirm(q)){ b.disabled = false; return; }
-      var batch = db.batch();
-      (r.blocos || []).forEach(function(id){ batch.delete(db.collection("horarios").doc(id)); });
-      if(act === "cancelar") batch.update(ref, { status: "cancelado" }); else batch.delete(ref);
-      p = batch.commit();
-    }
-    p.catch(function(err){ b.disabled = false; msg("appMsg", "err", "Não deu certo: " + esc(err.code || err.message)); });
-  });
-
-  /* ---------- bloquear horário ---------- */
-  var opts = []; for(var m = 8 * 60; m <= 17 * 60; m += 30){ if(m > LUNCH_START && m < LUNCH_END) continue; opts.push(hm(m)); }
-  $("bIni").innerHTML = opts.slice(0, -1).map(function(t){ return "<option>" + t + "</option>"; }).join("");
-  $("bFim").innerHTML = opts.slice(1).map(function(t){ return "<option>" + t + "</option>"; }).join("");
-  $("bFim").value = "17:00";
-  $("blockBtn").onclick = function(){
-    var d = new Date(); while(d.getDay() !== 6 && d.getDay() !== 0) d.setDate(d.getDate() + 1);
-    $("bDia").value = iso(d); msg("blockMsg", "", ""); $("blockDlg").showModal();
-  };
-  $("blockSave").onclick = function(e){
-    e.preventDefault();
-    var dia = $("bDia").value, ini = toMin($("bIni").value), fim = toMin($("bFim").value);
-    if(!dia){ msg("blockMsg", "err", "Escolha o dia."); return; }
-    if(fim <= ini){ msg("blockMsg", "err", "O fim precisa ser depois do início."); return; }
-    var blocos = []; for(var m = ini; m < fim; m += 30){ if(m >= LUNCH_START && m < LUNCH_END) continue; blocos.push(dia + "_" + hm(m).replace(":", "")); }
-    if(!blocos.length){ msg("blockMsg", "err", "Esse intervalo é só o almoço."); return; }
-    var ref = db.collection("pedidos").doc(), batch = db.batch();
-    batch.set(ref, { status: "bloqueio", motivo: $("bMotivo").value.trim(), dia: dia, hora: hm(ini), fim: hm(fim), blocos: blocos,
-                     criadoEm: firebase.firestore.FieldValue.serverTimestamp() });
-    blocos.forEach(function(b){ batch.set(db.collection("horarios").doc(b), { dia: dia, hora: b.split("_")[1], pedido: ref.id }); });
-    $("blockSave").disabled = true;
-    /* se algum bloco já estiver ocupado, a gravação inteira é recusada */
-    Promise.all(blocos.map(function(b){ return db.collection("horarios").doc(b).get(); })).then(function(snaps){
-      if(snaps.some(function(s){ return s.exists; })) throw { code: "ocupado" };
-      return batch.commit();
-    }).then(function(){ $("blockDlg").close(); $("bMotivo").value = ""; })
-      .catch(function(err){ msg("blockMsg", "err", err.code === "ocupado" ? "Já tem agendamento em parte desse horário. Cancele ou escolha outro intervalo." : "Não deu certo: " + esc(err.code || err.message)); })
-      .then(function(){ $("blockSave").disabled = false; });
-  };
-})();
-</script>
+<script src="js/painel.js"></script>
 </body>
 </html>
