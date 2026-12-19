@@ -121,8 +121,8 @@
   }
 
   /* ---------- navegação ---------- */
-  const VIEWS = ["agenda", "caixa", "clientes", "servicos", "relatorios"];
-  function current(){ const v = location.hash.replace("#", ""); return VIEWS.includes(v) ? v : "agenda"; }
+  const VIEWS = ["inicio", "agenda", "caixa", "clientes", "servicos", "relatorios"];
+  function current(){ const v = location.hash.replace("#", ""); return VIEWS.includes(v) ? v : "inicio"; }
   function route(){
     const v = current();
     VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; });
@@ -134,19 +134,120 @@
   function renderAll(){
     if($("app").hidden) return;
     const v = current();
-    if(v === "agenda") renderAgenda();
+    if(v === "inicio") renderPainel();
+    else if(v === "agenda") renderAgenda();
     else if(v === "caixa") renderCaixa();
     else if(v === "clientes") renderClientes();
     else if(v === "servicos") renderServicos();
     else renderRelatorios();
   }
 
+  /* =================== PAINEL (gráficos) =================== */
+  const S1 = "var(--s1)", S2 = "var(--s2)";
+  const FORMA_COR = { pix: "var(--s1)", dinheiro: "var(--s2)", debito: "var(--s3)", credito: "var(--s4)" };
+  const brlK = v => v >= 1000 ? "R$ " + (v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : "R$ " + Math.round(v);
+  $("dbPeriodo").onchange = renderPainel;
+  let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if(current() === "inicio") renderPainel(); }, 150); });
+  function niceMax(v){ if(v <= 0) return 100; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+  function table(head, rows){ return "<table><tr>" + head.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr>" + rows.map(r => "<tr>" + r.map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("") + "</table>"; }
+  function tip(card, html, x, y){
+    let t = card.querySelector(".vtip"); if(!t){ t = document.createElement("div"); t.className = "vtip"; card.appendChild(t); }
+    if(!html){ t.hidden = true; return; }
+    t.hidden = false; t.innerHTML = html;
+    const cw = card.clientWidth, tw = t.offsetWidth;
+    t.style.left = Math.max(8, Math.min(cw - tw - 8, x - tw / 2)) + "px"; t.style.top = Math.max(4, y - t.offsetHeight - 12) + "px";
+  }
+  /* colunas agrupadas: entradas e despesas no mesmo eixo (mesma unidade) */
+  function fluxoChart(card, cats){
+    tip(card, "");
+    const plot = card.querySelector(".plot"), W = Math.max(300, plot.clientWidth || 600), H = 240, L = 58, R = 6, T = 10, B = 26;
+    const max = niceMax(Math.max(0, ...cats.map(c => Math.max(c.ent, c.sai)))), pw = W - L - R, ph = H - T - B;
+    const step = pw / cats.length, gw = Math.min(40, step * .72), bw = Math.max(2, (gw - 2) / 2);
+    const y = v => T + ph - v / max * ph;
+    const bar = (x, v, cor) => { if(v <= 0) return ""; const h = Math.max(2, ph - (y(v) - T)), r = Math.min(4, bw / 2, h);
+      const top = T + ph - h; return '<path fill="' + cor + '" d="M' + x + "," + (T + ph) + "V" + (top + r) + "q0,-" + r + " " + r + ",-" + r + "h" + (bw - 2 * r) + "q" + r + ",0 " + r + "," + r + "V" + (T + ph) + 'z"/>'; };
+    let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Entradas e despesas">';
+    for(let i = 0; i <= 4; i++){ const v = max / 4 * i, yy = y(v); svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--grid)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + brlK(v) + "</text>"; }
+    const every = Math.ceil(cats.length / Math.max(1, Math.floor(pw / 48)));
+    cats.forEach((c, i) => {
+      const x0 = L + i * step + (step - gw) / 2;
+      svg += '<rect class="hit" data-i="' + i + '" x="' + (L + i * step) + '" y="' + T + '" width="' + step + '" height="' + (ph + B) + '"/><rect class="hl" x="' + (L + i * step) + '" y="' + T + '" width="' + step + '" height="' + ph + '"/>';
+      svg += bar(x0, c.ent, S1) + bar(x0 + bw + 2, c.sai, S2);
+      if(i % every === 0) svg += '<text x="' + (L + i * step + step / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(c.curto) + "</text>";
+    });
+    plot.innerHTML = svg + "</svg>";
+    plot.querySelectorAll(".hit").forEach(h => {
+      const show = e => { const c = cats[+h.dataset.i], r = card.getBoundingClientRect(), hr = h.getBoundingClientRect();
+        tip(card, "<b>" + esc(c.longo) + '</b><i style="background:' + S1 + '"></i>Entradas ' + brl(c.ent) + '<br><i style="background:' + S2 + '"></i>Despesas ' + brl(c.sai) + "<br>Saldo " + brl(c.ent - c.sai),
+          hr.left - r.left + hr.width / 2, hr.top - r.top + (y(Math.max(c.ent, c.sai)) - T) * hr.height / (ph + B)); };
+      h.addEventListener("mouseenter", show); h.addEventListener("click", show);
+      h.addEventListener("mouseleave", () => tip(card, ""));
+    });
+    card.querySelector(".tbody").innerHTML = table(["Período", "Entradas", "Despesas", "Saldo"], cats.filter(c => c.ent || c.sai).map(c => [c.longo, brl(c.ent), brl(c.sai), brl(c.ent - c.sai)]));
+  }
+  /* barras horizontais de uma cor: o rótulo diz o que é cada barra */
+  function hbars(card, items, fmt){
+    const plot = card.querySelector(".plot");
+    if(!items.length){ plot.innerHTML = '<p class="hint" style="margin:0">Nada no período.</p>'; card.querySelector(".tbody").innerHTML = ""; return; }
+    const W = Math.max(280, plot.clientWidth || 400), lw = Math.min(150, W * .38), vw = 92, rowH = 30, H = items.length * rowH;
+    const max = Math.max(...items.map(x => x[1])), bw = W - lw - vw - 8;
+    let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img">';
+    items.forEach((x, i) => {
+      const yy = i * rowH, w = max ? Math.max(3, x[1] / max * bw) : 0, r = Math.min(4, w / 2);
+      const nome = x[0].length > 24 ? x[0].slice(0, 23) + "…" : x[0];
+      svg += '<text x="0" y="' + (yy + 19) + '" fill="var(--ink-2)" style="fill:var(--ink-2)"><title>' + esc(x[0]) + "</title>" + esc(nome) + "</text>";
+      svg += '<path fill="' + (x[3] || S1) + '" d="M' + lw + "," + (yy + 8) + "h" + (w - r) + "q" + r + ",0 " + r + "," + r + "v" + (14 - 2 * r) + "q0," + r + " -" + r + "," + r + "h-" + (w - r) + 'z"/>';
+      svg += '<text x="' + (lw + w + 8) + '" y="' + (yy + 19) + '" style="fill:var(--ink)">' + esc(fmt(x)) + "</text>";
+    });
+    plot.innerHTML = svg + "</svg>";
+    card.querySelector(".tbody").innerHTML = table(["", "Total"], items.map(x => [x[0], fmt(x)]));
+  }
+  function renderPainel(){
+    const meses = $("dbPeriodo").value === "12", t = today(), d = new Date(), cats = [];
+    if(meses){
+      for(let i = 11; i >= 0; i--){ const m = new Date(d.getFullYear(), d.getMonth() - i, 1), k = iso(m).slice(0, 7);
+        cats.push({ k: k, curto: MONTHS[m.getMonth()], longo: MONTHS[m.getMonth()] + " de " + m.getFullYear(), ent: 0, sai: 0 }); }
+    } else {
+      for(let i = 29; i >= 0; i--){ const x = new Date(); x.setDate(x.getDate() - i); const k = iso(x);
+        cats.push({ k: k, curto: pad(x.getDate()) + "/" + pad(x.getMonth() + 1), longo: WEEK[x.getDay()] + ", " + br(k), ent: 0, sai: 0 }); }
+    }
+    const de = meses ? cats[0].k + "-01" : cats[0].k, inR = s => s >= de && s <= t;
+    const idx = {}; cats.forEach((c, i) => { idx[c.k] = i; });
+    const L = lanc.filter(l => inR(l.dia || ""));
+    L.forEach(l => { const c = cats[idx[meses ? l.dia.slice(0, 7) : l.dia]]; if(c) c[l.tipo === "entrada" ? "ent" : "sai"] += +l.valor || 0; });
+    const ent = L.filter(l => l.tipo === "entrada"), sai = L.filter(l => l.tipo === "saida");
+    const P = pedidos.filter(p => inR(p.dia || "") && p.status !== "bloqueio"), feitos = P.filter(p => p.status === "concluido");
+    /* situação e dia da semana contam também os agendamentos que ainda vão acontecer */
+    const PA = pedidos.filter(p => (p.dia || "") >= de && p.status !== "bloqueio");
+    const lucro = sum(ent) - sum(sai), fat = feitos.reduce((s, p) => s + paidValue(p), 0);
+    const prox = pedidos.filter(p => p.dia >= t && (p.status === "pendente" || p.status === "confirmado")).length;
+    $("dbStats").innerHTML = stat("Entradas", brl(sum(ent)), "pos") + stat("Lucro", brl(lucro), lucro >= 0 ? "pos" : "neg") +
+      stat("Serviços feitos", feitos.length) + stat("Ticket médio", feitos.length ? brl(fat / feitos.length) : "—") + stat("Próximos agendamentos", prox);
+    fluxoChart($("vzFluxo"), cats);
+    /* formas de pagamento: barra 100% empilhada + legenda com valores */
+    const fm = Object.keys(FORMAS).map(k => [k, sum(ent.filter(l => l.forma === k))]).filter(x => x[1] > 0), tot = fm.reduce((s, x) => s + x[1], 0);
+    const cf = $("vzFormas");
+    cf.querySelector(".plot").innerHTML = !tot ? '<p class="hint" style="margin:0">Nada no período.</p>' :
+      '<div class="stack" role="img" aria-label="Formas de pagamento">' + fm.map(x => '<div title="' + FORMAS[x[0]] + " " + brl(x[1]) + '" style="flex:' + x[1] + ";background:" + FORMA_COR[x[0]] + '"></div>').join("") + "</div>" +
+      '<div class="stack-leg">' + fm.map(x => '<div><i style="background:' + FORMA_COR[x[0]] + '"></i><span>' + FORMAS[x[0]] + "</span><b>" + brl(x[1]) + "</b><small>" + Math.round(x[1] / tot * 100) + "%</small></div>").join("") + "</div>";
+    cf.querySelector(".tbody").innerHTML = tot ? table(["Forma", "Valor", "%"], fm.map(x => [FORMAS[x[0]], brl(x[1]), Math.round(x[1] / tot * 100) + "%"])) : "";
+    const ord = ["pendente", "confirmado", "concluido", "cancelado"];
+    hbars($("vzSituacao"), ord.map(k => [LABELS[k], PA.filter(p => (p.status || "pendente") === k).length]).filter(x => x[1] > 0), x => String(x[1]));
+    const sv = {}; feitos.forEach(p => { const k = svcLabel(p.servico); sv[k] = sv[k] || [k, 0, 0]; sv[k][1]++; sv[k][2] += paidValue(p); });
+    hbars($("vzServicos"), Object.values(sv).sort((a, b) => b[1] - a[1]).slice(0, 8), x => x[1] + "× · " + brlK(x[2]));
+    const sem = [0, 0, 0, 0, 0, 0, 0]; PA.filter(p => p.status !== "cancelado").forEach(p => { sem[fromIso(p.dia).getDay()]++; });
+    hbars($("vzSemana"), [1, 2, 3, 4, 5, 6, 0].map(i => [WEEK[i], sem[i]]).filter(x => x[1] > 0), x => x[1] + (x[1] === 1 ? " carro" : " carros"));
+  }
+
   /* =================== AGENDA =================== */
   $("agFiltro").onchange = renderAgenda;
+  $("agStatus").onchange = renderAgenda;
   function renderAgenda(){
     const f = $("agFiltro").value, t = today();
     const d30 = new Date(); d30.setDate(d30.getDate() - 30); const from30 = iso(d30);
-    const rows = pedidos.filter(r => f === "prox" ? r.dia >= t : f === "hoje" ? r.dia === t : f === "30" ? (r.dia >= from30 && r.dia <= t) : true);
+    const stF = $("agStatus").value;
+    const rows = pedidos.filter(r => (f === "prox" ? r.dia >= t : f === "hoje" ? r.dia === t : f === "30" ? (r.dia >= from30 && r.dia <= t) : true) &&
+      (!stF || (r.status || "pendente") === stF));
     if(f === "30" || f === "todos") rows.reverse();
     const fut = pedidos.filter(r => r.dia >= t);
     const hoje = pedidos.filter(r => r.dia === t && r.status !== "cancelado" && r.status !== "bloqueio");
@@ -155,7 +256,7 @@
       stat("Confirmados", fut.filter(r => r.status === "confirmado").length) +
       stat("Carros hoje", hoje.length) +
       stat("Recebido hoje", brl(sum(lanc.filter(l => l.dia === t && l.tipo === "entrada"))), "pos");
-    if(!rows.length){ $("agList").innerHTML = '<p class="empty">Nenhum agendamento aqui.</p>'; return; }
+    if(!rows.length){ $("agList").innerHTML = '<p class="empty">Nenhum agendamento aqui.' + (stF && f !== "todos" ? " Para ver os antigos, troque “" + $("agFiltro").selectedOptions[0].text + "” por “Todos”." : "") + "</p>"; return; }
     let html = "", last = "";
     rows.forEach(r => {
       if(r.dia !== last){

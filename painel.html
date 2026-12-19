@@ -122,6 +122,34 @@
   .dlg-actions{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:6px}
   .hint{color:var(--ink-3); font-size:13.5px; margin:0 0 14px}
   @media (max-width:520px){ .item{grid-template-columns:1fr} .when{font-size:26px} }
+  /* gráficos (cores validadas para fundo escuro e daltonismo) */
+  :root{--s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --grid:#232b36}
+  .viz{position:relative}
+  .viz-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px}
+  .viz-head h3{margin:0; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--ink-2)}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .legend i{width:10px; height:10px; border-radius:3px; display:inline-block}
+  .plot svg{display:block; width:100%; height:auto; overflow:visible}
+  .plot text{fill:var(--ink-3); font:12px "Archivo",sans-serif}
+  .plot .hit{fill:transparent; cursor:default}
+  .plot .hit:hover + .hl, .plot .hl.on{opacity:1}
+  .plot .hl{fill:rgba(255,255,255,.05); opacity:0; pointer-events:none}
+  .vtip{position:absolute; z-index:3; pointer-events:none; background:#0b0e12; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.45; white-space:nowrap; box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .vtip b{display:block; color:var(--ink); margin-bottom:2px}
+  .vtip i{width:8px; height:8px; border-radius:2px; display:inline-block; margin-right:6px}
+  .stack{display:flex; gap:2px; height:22px; border-radius:6px; overflow:hidden; margin:4px 0 14px}
+  .stack div{min-width:3px}
+  .stack-leg{display:grid; gap:6px; font-size:14px}
+  .stack-leg div{display:grid; grid-template-columns:14px 1fr auto auto; gap:8px; align-items:center}
+  .stack-leg i{width:10px; height:10px; border-radius:3px}
+  .stack-leg small{color:var(--ink-3); min-width:42px; text-align:right}
+  .tview{margin-top:10px; font-size:13.5px}
+  .tview summary{cursor:pointer; color:var(--ink-3); font-size:12.5px}
+  .tview table{width:100%; border-collapse:collapse; margin-top:8px}
+  .tview td,.tview th{padding:5px 6px; border-top:1px solid var(--line); text-align:right}
+  .tview td:first-child,.tview th:first-child{text-align:left}
+  .tview th{color:var(--ink-3); font-weight:700}
 </style>
 </head>
 <body>
@@ -134,6 +162,7 @@
     <button id="logoutBtn" class="b-sm" hidden>Sair</button>
   </div>
   <nav class="wrap menu" id="menu" hidden>
+    <a href="#inicio" data-v="inicio">Painel</a>
     <a href="#agenda" data-v="agenda">Agenda</a>
     <a href="#caixa" data-v="caixa">Caixa</a>
     <a href="#clientes" data-v="clientes">Clientes</a>
@@ -153,6 +182,33 @@
   <div id="app" hidden>
     <div id="appMsg"></div>
 
+    <!-- PAINEL (gráficos) -->
+    <section id="v-inicio" hidden>
+      <div class="view-head"><h2>Visão geral</h2><span class="sp"></span>
+        <select id="dbPeriodo" style="width:auto">
+          <option value="30">Últimos 30 dias</option>
+          <option value="12">Últimos 12 meses</option>
+        </select>
+      </div>
+      <div class="stats" id="dbStats"></div>
+      <div class="card viz" id="vzFluxo">
+        <div class="viz-head"><h3>Entradas e despesas</h3>
+          <div class="legend"><span><i style="background:var(--s1)"></i>Entradas</span><span><i style="background:var(--s2)"></i>Despesas</span></div></div>
+        <div class="plot"></div>
+        <details class="tview"><summary>Ver em tabela</summary><div class="tbody"></div></details>
+      </div>
+      <div class="panels" style="margin-top:14px">
+        <div class="card viz" id="vzFormas"><div class="viz-head"><h3>Formas de pagamento</h3></div><div class="plot"></div>
+          <details class="tview"><summary>Ver em tabela</summary><div class="tbody"></div></details></div>
+        <div class="card viz" id="vzSituacao"><div class="viz-head"><h3>Agendamentos por situação</h3><small style="color:var(--ink-3);font-size:12px">inclui os próximos</small></div><div class="plot"></div>
+          <details class="tview"><summary>Ver em tabela</summary><div class="tbody"></div></details></div>
+        <div class="card viz" id="vzServicos"><div class="viz-head"><h3>Serviços mais feitos</h3></div><div class="plot"></div>
+          <details class="tview"><summary>Ver em tabela</summary><div class="tbody"></div></details></div>
+        <div class="card viz" id="vzSemana"><div class="viz-head"><h3>Movimento por dia da semana</h3><small style="color:var(--ink-3);font-size:12px">inclui os próximos</small></div><div class="plot"></div>
+          <details class="tview"><summary>Ver em tabela</summary><div class="tbody"></div></details></div>
+      </div>
+    </section>
+
     <!-- AGENDA -->
     <section id="v-agenda" hidden>
       <div class="view-head"><h2>Agenda</h2><span class="sp"></span>
@@ -165,6 +221,14 @@
           <option value="hoje">Hoje</option>
           <option value="30">Últimos 30 dias</option>
           <option value="todos">Todos</option>
+        </select>
+        <select id="agStatus" style="width:auto">
+          <option value="">Todas as situações</option>
+          <option value="pendente">Aguardando</option>
+          <option value="confirmado">Confirmados</option>
+          <option value="concluido">Concluídos</option>
+          <option value="cancelado">Cancelados</option>
+          <option value="bloqueio">Bloqueios</option>
         </select>
         <span class="sp"></span>
         <button id="limparCancBtn" class="b-sm b-red">Excluir todos os cancelados</button>
