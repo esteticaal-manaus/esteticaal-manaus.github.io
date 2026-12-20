@@ -684,13 +684,13 @@
   }
 
   /* valor, botões e mensagem ficam na coluna da direita, ao lado do calendário */
-  .schedule-grid .booking-price{flex-direction:column; align-items:flex-start; gap:2px; margin-top:0;
+  .book-final .booking-price{flex-direction:column; align-items:flex-start; gap:2px; margin-top:0;
     background:linear-gradient(150deg, #0a4fe0 0%, #1a5bd0 40%, #0b1f45 75%, #0a0e16 100%)}
-  .schedule-grid .booking-price strong{order:2; margin-top:4px}
-  .schedule-grid .booking-price small{order:3}
-  .schedule-grid .booking-row{flex-direction:column; align-items:stretch; gap:10px}
-  .schedule-grid .booking-row .btn{flex:none; width:100%; min-width:0}
-  .schedule-grid .booking-preview{margin-top:14px}
+  .book-final .booking-price strong{order:2; margin-top:4px}
+  .book-final .booking-price small{order:3}
+  .book-final .booking-row{flex-direction:column; align-items:stretch; gap:10px}
+  .book-final .booking-row .btn{flex:none; width:100%; min-width:0}
+  .book-final .booking-preview{margin-top:14px}
 
   /* ---------- AGENDAR v4: visual escuro com carro ao fundo e brilho azul ---------- */
   .booking{
@@ -786,13 +786,13 @@
 
   .time-note{font-size:15px; color:rgba(255,255,255,.75); margin:4px 0 24px}
 
-  .schedule-grid .booking-price{
+  .book-final .booking-price{
     background:linear-gradient(135deg, rgba(10,79,224,.95) 0%, rgba(20,80,190,.9) 45%, rgba(8,26,66,.92) 100%);
     border:1px solid rgba(100,140,255,.7); border-radius:16px; padding:18px 22px;
     box-shadow:0 0 34px rgba(var(--glow),.35), inset 0 1px 0 rgba(255,255,255,.18);
   }
-  .schedule-grid .booking-price strong{font-size:44px; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.25)}
-  .schedule-grid .booking-price span{color:rgba(255,255,255,.88); letter-spacing:.14em}
+  .book-final .booking-price strong{font-size:44px; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.25)}
+  .book-final .booking-price span{color:rgba(255,255,255,.88); letter-spacing:.14em}
   .booking .btn-wa{
     background:linear-gradient(180deg, #27c25f 0%, #1aa052 100%); min-height:56px; font-size:17px; border-radius:14px;
     box-shadow:0 0 26px rgba(31,170,85,.35), inset 0 1px 0 rgba(255,255,255,.2);
@@ -809,7 +809,7 @@
         #0a0b0e;
     }
     .booking > p:not(.picker-label):not(.booking-note){font-size:15.5px}
-    .schedule-grid .booking-price strong{font-size:38px}
+    .book-final .booking-price strong{font-size:38px}
     #timeChips .chip{min-width:0}
   }
 
@@ -837,6 +837,20 @@
   .cal-day.is-full{color:rgba(255,255,255,.4); border-color:rgba(255,255,255,.12); background:rgba(255,255,255,.03)}
   .cal-day.is-full small{color:rgba(255,255,255,.45)}
   .btn[aria-busy="true"]{opacity:.7; pointer-events:none}
+  /* passo 5: dados em uma grade só e fechamento (valor + botões) lado a lado */
+  .book-final{margin-top:26px; padding-top:24px; border-top:1px solid rgba(255,255,255,.1)}
+  .book-fields{grid-template-columns:repeat(4,1fr); gap:12px; margin:0 0 20px}
+  .book-fields .field{grid-column:span 2}
+  .book-fields .field:nth-child(4),.book-fields .field:nth-child(5){grid-column:span 1}
+  .checkout{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch}
+  .checkout .booking-price{margin:0}
+  .checkout .booking-row{justify-content:center}
+  @media (max-width:760px){
+    .checkout{grid-template-columns:1fr}
+    .book-fields{grid-template-columns:1fr 1fr}
+    .book-fields .field{grid-column:1 / -1}
+    .book-fields .field:nth-child(4),.book-fields .field:nth-child(5){grid-column:span 1}
+  }
 </style>
 </head>
 <body>
@@ -1167,8 +1181,8 @@
     <div class="wrap">
       <div class="booking" id="agendarBox">
         <span class="booking-tag" aria-hidden="true">Estética automotiva</span>
-        <h2>Agende em <em>4 passos</em></h2>
-        <p>Escolha o serviço, o tipo do carro, o dia e o horário — e finalize no WhatsApp com a mensagem já pronta.</p>
+        <h2>Agende em <em>5 passos</em></h2>
+        <p>Escolha o serviço, o tipo do carro, o dia e o horário, preencha seus dados e finalize no WhatsApp com a mensagem já pronta.</p>
 
         <div class="weekend-banner" role="note">
           <span class="wb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
@@ -1198,7 +1212,7 @@
 
         <div class="schedule-grid">
           <div>
-            <p class="picker-label" id="dateLabel"><span class="step-num" aria-hidden="true">3</span>Escolha o dia — sábado ou domingo</p>
+            <p class="picker-label" id="dateLabel"><span class="step-num" aria-hidden="true">3</span>Escolha o dia</p>
             <div class="calendar" aria-labelledby="dateLabel">
               <div class="cal-head">
                 <button type="button" class="cal-nav" id="calPrev" aria-label="Mês anterior">‹</button>
@@ -1219,7 +1233,7 @@
           </div>
 
           <div>
-            <p class="picker-label" id="timeLabel"><span class="step-num" aria-hidden="true">4</span>Que horas você pretende trazer o carro?</p>
+            <p class="picker-label" id="timeLabel"><span class="step-num" aria-hidden="true">4</span>Horário de chegada</p>
             <div class="chips" role="group" aria-labelledby="timeLabel" id="timeChips">
               <button type="button" class="chip" data-time="08:00" aria-pressed="false">08:00</button>
               <button type="button" class="chip" data-time="09:00" aria-pressed="true">09:00</button>
@@ -1231,33 +1245,35 @@
               <button type="button" class="chip" data-time="16:00" aria-pressed="false">16:00</button>
             </div>
             <p class="time-note" id="timeNote">Esse é o <strong>horário que você pretende trazer o carro</strong> no dia escolhido. O serviço precisa ficar pronto até o fechamento: <strong>sábado às 17h e domingo às 12h.</strong> A gente confirma a disponibilidade desse horário com você no WhatsApp.</p>
-            <div class="contact-fields">
-              <label class="field"><span>Seu nome</span><input id="custName" type="text" autocomplete="name" maxlength="60" placeholder="Ex.: João Silva" /></label>
-              <label class="field"><span>Seu WhatsApp</span><input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(92) 9 0000-0000" /></label>
-            </div>
-            <div class="contact-fields car-fields">
-              <label class="field field-wide"><span>Marca / Modelo</span><input id="carModel" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: Toyota Corolla" /></label>
-              <label class="field"><span>Cor</span><input id="carColor" type="text" maxlength="20" autocomplete="off" placeholder="Ex.: Prata" /></label>
-              <label class="field"><span>Placa</span><input id="carPlate" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC1D23" /></label>
-            </div>
-            <div class="booking-price" aria-live="polite">
-              <span id="priceLabel">Valor · Lavagem Simples · Passeio</span>
-              <strong id="priceValue">R$ 70</strong>
-              <small id="priceNote">Valor para carro de passeio. Para SUV, confira a seleção acima.</small>
-            </div>
-
-            <div class="booking-row">
-              <a class="btn btn-wa" id="bookBtn" href="https://wa.me/5592985907646" target="_blank" rel="noopener">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.7 2.25-1.38.49-.68.49-1.26.34-1.38-.14-.12-.29-.2-.6-.35ZM12.04 2C6.56 2 2.1 6.45 2.1 11.93c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.48 0 9.93-4.46 9.93-9.93 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.03h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Z"/></svg>
-                Agendar pelo WhatsApp
-              </a>
-              <a class="btn btn-ghost btn-call" href="tel:+5592985907646"><span class="call-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Ligar: (92) 98590-7646</a>
-            </div>
-
-            <!-- prévia da mensagem fica oculta: o texto só aparece no WhatsApp, ao tocar em "Agendar pelo WhatsApp" -->
-            <div class="booking-preview" id="msgPreview" hidden></div>
-            <div class="book-status" id="bookStatus" role="status" aria-live="polite" hidden></div>
           </div>
+        </div>
+
+        <div class="book-final">
+          <p class="picker-label" id="dataLabel"><span class="step-num" aria-hidden="true">5</span>Seus dados e do carro</p>
+          <div class="contact-fields book-fields" role="group" aria-labelledby="dataLabel">
+                <label class="field"><span>Seu nome</span><input id="custName" type="text" autocomplete="name" maxlength="60" placeholder="Ex.: João Silva" /></label>
+                <label class="field"><span>Seu WhatsApp</span><input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(92) 9 0000-0000" /></label>
+                <label class="field field-wide"><span>Marca / Modelo</span><input id="carModel" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: Toyota Corolla" /></label>
+                <label class="field"><span>Cor</span><input id="carColor" type="text" maxlength="20" autocomplete="off" placeholder="Ex.: Prata" /></label>
+                <label class="field"><span>Placa</span><input id="carPlate" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC1D23" /></label>
+          </div>
+          <div class="checkout">
+              <div class="booking-price" aria-live="polite">
+                <span id="priceLabel">Valor · Lavagem Simples · Passeio</span>
+                <strong id="priceValue">R$ 70</strong>
+                <small id="priceNote">Valor para carro de passeio. Para SUV, confira a seleção acima.</small>
+              </div>
+              <div class="booking-row">
+                <a class="btn btn-wa" id="bookBtn" href="https://wa.me/5592985907646" target="_blank" rel="noopener">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.7 2.25-1.38.49-.68.49-1.26.34-1.38-.14-.12-.29-.2-.6-.35ZM12.04 2C6.56 2 2.1 6.45 2.1 11.93c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.48 0 9.93-4.46 9.93-9.93 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.03h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Z"/></svg>
+                  Agendar pelo WhatsApp
+                </a>
+                <a class="btn btn-ghost btn-call" href="tel:+5592985907646"><span class="call-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Ligar: (92) 98590-7646</a>
+              </div>
+          </div>
+              <!-- prévia da mensagem fica oculta: o texto só aparece no WhatsApp, ao tocar em "Agendar pelo WhatsApp" -->
+              <div class="booking-preview" id="msgPreview" hidden></div>
+              <div class="book-status" id="bookStatus" role="status" aria-live="polite" hidden></div>
         </div>
 
       </div>
@@ -1612,7 +1628,7 @@
       timeChipsEl.appendChild(b);
     });
     if(timeLabelEl){
-      timeLabelEl.innerHTML = '<span class="step-num" aria-hidden="true">4</span>Que horas você pretende trazer o carro?';
+      timeLabelEl.innerHTML = '<span class="step-num" aria-hidden="true">4</span>Horário de chegada';
     }
     if(timeNoteEl){
       if(isSunday(chosen)){
