@@ -362,7 +362,7 @@
     $("pDesconto").value = +r.desconto || "";
     calcRecebido();
     $("pForma").value = "pix";
-    $("pDia").value = r.dia <= today() ? today() : r.dia;
+    $("pDia").value = today();
     $("pagSemValor").hidden = r.status === "concluido";
     msg("pagMsg", "", ""); $("pagDlg").showModal();
   }
