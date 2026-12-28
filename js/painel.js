@@ -270,7 +270,9 @@
         html += '<div class="actions"><button class="b-red" data-act="unblock" data-id="' + r.id + '">Liberar horário</button></div></div>';
         return;
       }
-      const pago = r.pago ? '<p class="meta" style="color:#9ff0c2">Recebido ' + brl(r.pago.valor) + (r.pago.forma ? " · " + (FORMAS[r.pago.forma] || r.pago.forma) : "") + "</p>" : "";
+      const desc = +(r.pago && r.pago.desconto != null ? r.pago.desconto : r.desconto) || 0;
+      const pago = r.pago ? '<p class="meta" style="color:#9ff0c2">Recebido ' + brl(r.pago.valor) + (desc ? " · desconto de " + brl(desc) : "") + (r.pago.forma ? " · " + (FORMAS[r.pago.forma] || r.pago.forma) : "") + "</p>"
+        : (desc ? '<p class="meta" style="color:#f5b942">Desconto de ' + brl(desc) + " · a receber " + brl(Math.max(0, (+r.valor || 0) - desc)) + "</p>" : "");
       html += '<div class="info"><h4>' + esc(r.nome) + ' <span class="badge s-' + st + '">' + (LABELS[st] || st) + "</span></h4>" +
         "<p>" + esc(svcLabel(r.servico)) + " · " + esc(r.veiculo) + " · " + (r.valor ? brl(r.valor) : "valor a confirmar") + "</p>" +
         (r.carro || r.placa ? "<p>" + esc([r.carro, r.cor, r.placa ? "placa " + r.placa : ""].filter(Boolean).join(" · ")) + "</p>" : "") +
@@ -279,6 +281,7 @@
       if(r.whatsapp) html += '<a class="btn b-wa" target="_blank" rel="noopener" href="' + esc(waLink(r)) + '">WhatsApp do cliente</a>';
       if(st === "pendente") html += '<button class="b-blue" data-act="confirmar" data-id="' + r.id + '">Confirmar</button>';
       if(st === "pendente" || st === "confirmado") html += '<button class="b-green" data-act="concluir" data-id="' + r.id + '">Concluir e receber</button>';
+      if(st === "pendente" || st === "confirmado") html += '<button data-act="desconto" data-id="' + r.id + '">Desconto</button>';
       if(st === "concluido" && !r.pago) html += '<button class="b-green" data-act="concluir" data-id="' + r.id + '">Registrar pagamento</button>';
       if(st === "pendente" || st === "confirmado") html += '<button class="b-red" data-act="cancelar" data-id="' + r.id + '">Cancelar e liberar horário</button>';
       html += '<button class="b-red" data-act="excluir" data-id="' + r.id + '">Excluir</button>';
@@ -298,6 +301,17 @@
     const r = pedidos.find(x => x.id === b.dataset.id); if(!r) return;
     const act = b.dataset.act, ref = db.collection("pedidos").doc(r.id);
     if(act === "concluir") return openPagamento(r);
+    if(act === "desconto"){
+      const atual = +r.desconto || 0;
+      const txt = prompt("Desconto para " + r.nome + " (serviço de " + brl(r.valor) + ").\nDigite o valor do desconto em R$ (0 para tirar):", atual ? String(atual).replace(".", ",") : "");
+      if(txt === null) return;
+      const d = Math.round(parseFloat(String(txt).replace(/[^0-9,.-]/g, "").replace(",", ".")) * 100) / 100;
+      if(!(d >= 0)) return alert("Valor de desconto inválido.");
+      if(r.valor && d > r.valor) return alert("O desconto não pode ser maior que o valor do serviço (" + brl(r.valor) + ").");
+      b.disabled = true;
+      ref.update({ desconto: d }).catch(err => { b.disabled = false; fail("appMsg")(err); });
+      return;
+    }
     if(act === "excluir") return excluir(r, b);
     let p;
     if(act === "confirmar") p = ref.update({ status: "confirmado" });
@@ -344,20 +358,32 @@
   function openPagamento(r){
     pagPedido = r;
     $("pagInfo").textContent = r.nome + " · " + svcLabel(r.servico) + " · " + br(r.dia) + " às " + r.hora;
-    $("pValor").value = r.valor || ""; $("pForma").value = "pix";
+    $("pServico").value = r.valor || "";
+    $("pDesconto").value = +r.desconto || "";
+    calcRecebido();
+    $("pForma").value = "pix";
     $("pDia").value = r.dia <= today() ? today() : r.dia;
     $("pagSemValor").hidden = r.status === "concluido";
     msg("pagMsg", "", ""); $("pagDlg").showModal();
   }
+  function calcRecebido(){
+    const serv = parseFloat($("pServico").value) || 0, d = parseFloat($("pDesconto").value) || 0;
+    $("pValor").value = serv ? Math.max(0, Math.round((serv - d) * 100) / 100) : "";
+  }
+  $("pServico").addEventListener("input", calcRecebido);
+  $("pDesconto").addEventListener("input", calcRecebido);
   $("pagSave").onclick = e => {
     e.preventDefault();
     const r = pagPedido, valor = Math.round(parseFloat($("pValor").value) * 100) / 100;
+    const servico = Math.round((parseFloat($("pServico").value) || 0) * 100) / 100;
+    const desconto = Math.round((parseFloat($("pDesconto").value) || 0) * 100) / 100;
     if(!(valor > 0)) return msg("pagMsg", "err", "Digite o valor recebido.");
+    if(desconto < 0 || (servico && desconto > servico)) return msg("pagMsg", "err", "Desconto inválido para esse serviço.");
     if(!$("pDia").value) return msg("pagMsg", "err", "Escolha a data.");
     const lref = db.collection("lancamentos").doc(), batch = db.batch(), forma = $("pForma").value;
     batch.set(lref, { tipo: "entrada", dia: $("pDia").value, valor: valor, forma: forma, categoria: "Serviço",
-      descricao: svcLabel(r.servico) + " — " + r.nome, pedido: r.id, criadoEm: firebase.firestore.FieldValue.serverTimestamp() });
-    batch.update(db.collection("pedidos").doc(r.id), { status: "concluido", pago: { valor: valor, forma: forma, lancamento: lref.id } });
+      descricao: svcLabel(r.servico) + " — " + r.nome + (desconto ? " (desconto de " + brl(desconto) + ")" : ""), pedido: r.id, criadoEm: firebase.firestore.FieldValue.serverTimestamp() });
+    batch.update(db.collection("pedidos").doc(r.id), { status: "concluido", desconto: desconto, pago: { valor: valor, valorServico: servico || r.valor || null, desconto: desconto, forma: forma, lancamento: lref.id } });
     $("pagSave").disabled = true;
     batch.commit().then(() => $("pagDlg").close(), fail("pagMsg")).then(() => { $("pagSave").disabled = false; });
   };
